@@ -6,6 +6,7 @@
 .color-palette-mask{position:absolute;left:988px;top:17px;width:17px;height:14px;background:#e1e0e5}
 .color-demo-reopen{position:absolute;left:208px;top:264px;width:24px;height:24px;border:1px solid #d2d6da;border-radius:50%;background:var(--color-demo-value,#f6733c);opacity:var(--color-demo-alpha,1)}
 .color-demo-reopen.empty{background:#fff url('assets/trigger-empty.svg') center no-repeat;opacity:1}
+.color-demo-reopen.with-no-color{left:161px;top:307px}
 .color-demo-reopen.absolute{left:546px;top:123px}
 .color-variable-row{position:absolute;left:632px;top:50px;display:flex;align-items:center;gap:10px;height:32px;width:230px;background:#f8f8f8;text-align:left}
 .color-variable-row.other{top:92px}

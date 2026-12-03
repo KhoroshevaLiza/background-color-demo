@@ -1,10 +1,11 @@
 // Available tools are independent of the selected example and window layout.
-const backgroundFeatures={photo:true,video:true,texture:true,effects:true};
+const backgroundFeatures={photo:true,video:true,texture:true,effects:false};
 function availableMediaType(){return backgroundFeatures.photo&&backgroundFeatures.video?'both':backgroundFeatures.photo?'photo':'video';}
 function availableMediaLabel(){return backgroundFeatures.photo&&backgroundFeatures.video?'Картинка или видео':backgroundFeatures.photo?'Картинка':'Видео';}
 const composeFeatureNavigation=syncBackgroundNavigation;
 syncBackgroundNavigation=function(){
  composeFeatureNavigation();
+ mediaVideoAllowed=backgroundFeatures.video&&!(typeof isCurrentImplementation==='function'&&isCurrentImplementation());
  const media=activeScreen==='media'&&draft.media;
  for(const button of document.querySelectorAll('[data-navigation=media]')){button.textContent=availableMediaLabel();button.hidden=!backgroundFeatures.photo&&!backgroundFeatures.video;}
  textureAction.hidden=media||!backgroundFeatures.texture;

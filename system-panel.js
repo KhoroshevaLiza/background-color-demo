@@ -29,7 +29,7 @@ systemPanel.innerHTML=`
    <label><input type="checkbox" data-background-feature="photo" checked><span>Картинка</span></label>
    <label><input type="checkbox" data-background-feature="video" checked><span>Видео</span></label>
    <label><input type="checkbox" data-background-feature="texture" checked><span>Текстура (для Цвет в Фон)</span></label>
-   <label><input type="checkbox" data-background-feature="effects" checked><span>Размытие (для Цвет в Фон)</span></label>
+   <label><input type="checkbox" data-background-feature="effects"><span>Размытие (для Цвет в Фон)</span></label>
   </div>
   <div class="system-caption">Сценарии</div>
   <div class="system-white" role="radiogroup" aria-label="Сценарий фона">
@@ -46,8 +46,8 @@ systemPanel.innerHTML=`
   <h2 class="system-heading">Произвольный цвет в абсолюте</h2><div class="system-white"><button class="system-radio" role="radio" data-color-state="absolute" aria-checked="false">Типовое</button></div>
  </div>
  <div class="system-box system-contacts">
-  <div class="system-contact"><img src="assets/system-designer.svg" alt=""><div class="system-contact-details"><span>Хорошева Елизавета</span><a class="system-link" href="https://online.saby.ru/opendoc.html?guid=019ed4f2-cfc4-763a-9d8e-5cae6800bbc9&amp;client=3" target="_blank" rel="noopener noreferrer">Согласование макета</a></div></div>
-  <div class="system-contact"><img src="assets/system-web.svg" alt=""><span>Бегунов Андрей</span></div>
+  <div class="system-contact"><img src="assets/system-designer.svg" alt=""><div class="system-contact-details"><span>Хорошева Елизавета</span><a class="system-link" href="https://online.saby.ru/opendoc.html?guid=019ed4f2-cfc4-763a-9d8e-5cae6800bbc9&amp;client=3" target="_blank" rel="noopener noreferrer">Согласование макета</a><div class="system-documentation"><a class="system-link" href="https://online.sbis.ru/page/kbase_entity/e21d444a-6582-4d78-a5b9-575d34825fd3?folderId=82f63ae4-9e32-433c-9f9e-a51f708ca628" target="_blank" rel="noopener noreferrer">Описание</a><div class="system-platform-links"><span class="system-platform-icon"><img src="assets/system-web.svg" alt=""></span><a class="system-link" href="https://wi.saby.ru/page/autodoc-ts/ExtControls/richColorPicker/BackgroundDecoration" target="_blank" rel="noopener noreferrer">API</a><a class="system-link" href="https://link.sbis.ru/page/kbase_entity/9493ce80-3092-4d1c-951a-90344850714d?folderId=3c0ac82a-5f79-4ea5-be5c-550eb7d263b8" target="_blank" rel="noopener noreferrer">WI</a></div></div></div></div>
+  <div class="system-contact system-developer"><img src="assets/system-web.svg" alt=""><div class="system-contact-details"><span>Бегунов Андрей</span><div class="system-task-links"><span class="system-task-caption">Доработка (загрузка видео, выбор размытия у цвета)</span><a class="system-link" href="https://stage.saby.ru/uuid/019fdc49-11e6-78ad-8261-baee2ea074ce/page/stage-main" target="_blank" rel="noopener noreferrer">Спринт</a></div><div class="system-task-links"><span class="system-task-caption">Основная задача, с согласованием</span><a class="system-link" href="https://project.saby.ru/uuid/77d9c1fb-c2c6-40db-9bb1-d7b977a38221/page/project-main" target="_blank" rel="noopener noreferrer">Проект</a></div></div></div>
  </div>`;
 const demoLayout=document.createElement('div');demoLayout.className='demo-layout';$('.editor').before(demoLayout);demoLayout.append($('.editor'),systemPanel);
 let mediaVideoAllowed=true,systemState='first',systemColorDraft=null;
@@ -122,7 +122,7 @@ function selectSystemType(type){
  if(returningFromTrigger)setSystemMediaMode(true);
  systemPanel.querySelectorAll('[data-system-type]').forEach(button=>button.setAttribute('aria-checked',String(button.dataset.systemType===type)));
  systemPanel.querySelectorAll('[data-system-section]').forEach(section=>section.hidden=section.dataset.systemSection!==type);
- systemPanel.querySelector('.system-contacts').hidden=type==='trigger';
+ systemPanel.querySelector('.system-contacts').hidden=false;
  systemPanel.querySelector('.system-implementation').hidden=type==='trigger';
  if(typeof syncImplementationMode==='function')syncImplementationMode();
  if(returningToBackground&&systemState==='first'){

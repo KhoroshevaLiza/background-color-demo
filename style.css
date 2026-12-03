@@ -11,7 +11,7 @@ footer{height:49px}
 
 .hex-field{display:flex;align-items:center;width:66px;height:24px;border-bottom:1px solid #ddd;padding-bottom:3px}
 .hex-field #hex{width:56px;min-width:0;height:20px;border:0;padding:0}
-#hex::placeholder{color:rgba(137,145,169,.6);opacity:1}
+#hex::placeholder,#media-color-hex::placeholder{color:rgba(137,145,169,.6);opacity:1}
 .preview{position:relative;flex-shrink:0;overflow:hidden}
 .preview.no-color::after{content:'';position:absolute;width:42.52px;height:1px;background:#d2d6da;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-41.186deg)}
 .pin[hidden]{display:none}

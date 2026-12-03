@@ -30,7 +30,7 @@ function syncImplementationMode(){
  systemPanel.querySelector('.system-implementation').hidden=type==='trigger';
  systemPanel.querySelector('.system-appearance').hidden=type!=='background'||current;
  systemPanel.querySelectorAll('[data-implementation]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.implementation===implementationMode)));
- systemPanel.querySelector('[data-system-state=video]').hidden=current;mediaVideoAllowed=!current;
+ systemPanel.querySelector('[data-system-state=video]').hidden=current||!backgroundFeatures.video;mediaVideoAllowed=!current&&backgroundFeatures.video;
  currentHeaderTabs.hidden=!current;
  if(!current)$('#dialog').classList.remove('current-implementation');
  const footer=mediaColorDialog.querySelector('.color-dialog-footer');

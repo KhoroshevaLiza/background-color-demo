@@ -25,7 +25,7 @@ function renderStandaloneEnvironment(){
  const variable=standaloneState==='primary'||standaloneState==='other',absolute=standaloneState==='absolute',none=standaloneState==='none';
  colorDemo.querySelector('.color-demo-environment').src=`assets/color-${variable?'variables':absolute?'absolute':none?'none':'palette'}-environment.png`;
  colorDemo.querySelector('.color-palette-mask').hidden=variable||absolute||none;
- const reopen=colorDemo.querySelector('.color-demo-reopen');reopen.hidden=variable;reopen.classList.toggle('absolute',absolute);paintStandaloneValue(reopen,standaloneColors[standaloneKey()]);
+ const reopen=colorDemo.querySelector('.color-demo-reopen');reopen.hidden=variable;reopen.classList.toggle('absolute',absolute);reopen.classList.toggle('with-no-color',none);paintStandaloneValue(reopen,standaloneColors[standaloneKey()]);
  for(const key of ['primary','other']){const button=colorDemo.querySelector('.color-variable-row.'+key),value=standaloneColors[key];button.hidden=!variable;paintStandaloneValue(button,value);button.querySelector('span').textContent=standaloneHeadings[key].name||'Название';button.querySelector('.color-variable-code').textContent=value.color+Math.round(value.alpha/100*255).toString(16).padStart(2,'0').toUpperCase();}
 }
 function configureStandaloneCollections(){

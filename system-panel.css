@@ -41,3 +41,13 @@ a.system-link{cursor:pointer}
 .system-configuration{display:flex;flex-direction:column;gap:16px}
 
 .system-appearance>.system-caption[data-navigation-control]{padding-top:16px}
+
+/* Documentation and task links share the existing contact cards. */
+.system-documentation{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 16px;width:100%}
+.system-platform-links{display:flex;align-items:center;gap:6px}
+.system-platform-icon{display:flex;padding-top:1px;flex:none}
+.system-platform-icon img{display:block;width:16px;height:16px}
+.system-task-links{display:flex;flex-direction:column;align-items:flex-start;width:100%}
+.system-task-caption{font-size:12px;line-height:15px;letter-spacing:-.1692px;color:#8991a9}
+.system-developer{padding-right:0}
+.system-contact-details{flex:1}
