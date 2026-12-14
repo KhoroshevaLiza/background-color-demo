@@ -3,6 +3,7 @@ const mediaStyleControls=[$('#media-style').closest('.media-property'),$('#media
 const mediaColorEditor=document.createElement('div');mediaColorEditor.className='media-color-editor';
 $('#media-style-color-row').append(mediaColorEditor);mediaColorEditor.append($('#media-style-color'),$('#media-style-color-reset'));
 const mediaStyles=['Оригинал','Горизонтальный градиент','Вертикальный градиент','Затемнение','Осветление'];
+const positionedMediaFits=new Set(['Вписать','Растянуть']);
 const defaultMedia=type=>({type,style:0,fit:'Кадрировать',position:'По центру',alpha:100,blur:0,contrast:100,saturation:100,temperature:0,strength:50});
 function mediaFilter(value,target){
   const temperature=Math.max(-50,Math.min(50,value.temperature||0));
@@ -43,7 +44,7 @@ function renderMediaScreen(screen){
   const value=draft.media,video=value.type==='video';
   $('#media-screen').classList.toggle('photo-settings',!video);
   if(!video){
-    const reference=$(value.fit==='Вписать'?'#media-position':'#media-fit').previousElementSibling,style=getComputedStyle(reference),context=document.createElement('canvas').getContext('2d');
+    const reference=$(positionedMediaFits.has(value.fit)?'#media-position':'#media-fit').previousElementSibling,style=getComputedStyle(reference),context=document.createElement('canvas').getContext('2d');
     context.font=style.font;context.letterSpacing=style.letterSpacing;
     $('#media-screen').style.setProperty('--photo-label-width',context.measureText(reference.textContent).width+'px');
   }
@@ -56,8 +57,8 @@ function renderMediaScreen(screen){
   $('#photo-layout-controls').hidden=video;$('#media-edit').hidden=video;
   $('#video-dummy-controls').hidden=!video;
   $('#media-style').textContent=value.style===0?`Оригинал ${video?'видео':'картинки'}`:mediaStyles[value.style];
-  $('#media-fit').textContent=value.fit;$('#media-position').textContent=value.position;
-  $('#media-position').closest('.media-property').hidden=['Растянуть','Кадрировать','Замостить'].includes(value.fit);
+  $('#media-fit').textContent=value.fit;$('#media-position').textContent=mediaPositionLabel(value);
+  $('#media-position').closest('.media-property').hidden=!positionedMediaFits.has(value.fit);
   $('#media-crop').hidden=video||value.fit!=='Кадрировать';
   renderMediaEffects();syncReset();
   if(typeof renderMediaSettings==='function')renderMediaSettings();
@@ -105,7 +106,7 @@ function renderAppliedMedia(){
   }
   const source=host.querySelector('.applied-media-source');source.style.filter=mediaFilter(value,'applied');source.style.opacity=value.alpha/100;
   applyPhotoCrop(source,value);
-  source.style.objectFit=value.fit==='Вписать'||value.fit==='Растянуть'?'contain':'cover';
+  source.style.objectFit=value.fit==='Вписать'?'contain':'cover';
   source.style.objectPosition=value.position==='Сверху'?'center top':value.position==='Снизу'?'center bottom':value.position==='Слева'?'left center':value.position==='Справа'?'right center':'center';
   host.lastChild.style.background=mediaOverlay(value);host.lastChild.style.opacity=value.alpha/100;
   if(video)source.play().catch(()=>{});
@@ -130,8 +131,9 @@ function chooseMediaFile(){
   else{draft.media=defaultMedia('video');draft.mode='media';setScreen('media');renderMediaScreen('media');}
 }
 $('#finder-open').onclick=chooseMediaFile;
-function openCrop(){showCrop(draft.media);}
-$('#media-edit').onclick=$('#media-crop').onclick=openCrop;
+function openCrop(options){showCrop(draft.media,options);}
+$('#media-edit').onclick=()=>openCrop();
+$('#media-crop').onclick=()=>openCrop({displayOnly:true});
 $('#crop-apply').onclick=()=>{draft.media=pendingCropMedia;draft.mode='media';pendingCropMedia=null;$('#media-crop-screen').hidden=true;setScreen('media');};
 $('#crop-cancel').onclick=()=>{pendingCropMedia=null;$('#media-crop-screen').hidden=true;if(!draft.media){setScreen('palette');openLoadMenu();}else renderMediaScreen('media');};
 // The two supplied files are the only available files. No file-system access or storage.
@@ -139,9 +141,19 @@ function applyPhotoCrop(element,value){
   const crop=value.type==='photo'&&value.fit==='Кадрировать'?value.crop:null;
   element.style.objectViewBox=crop?`inset(${crop.y*100}% ${(1-crop.x-crop.width)*100}% ${(1-crop.y-crop.height)*100}% ${crop.x*100}%)`:'none';
 }
-function showCrop(value){
-  pendingCropMedia={...value,crop:{...(value.crop||{x:109/877,y:246/547,width:689/877,height:177/547})}};
-  $('#media-crop-screen').hidden=false;renderCropFrame();
+function initialPhotoCrop(){
+  const image=$('#crop-photo'),container=$('.background-clip').getBoundingClientRect();
+  const imageWidth=image.offsetWidth,imageHeight=image.offsetHeight;
+  const ratio=container.width/container.height;
+  // Largest centered rectangle with the destination's proportions, contained in the image.
+  const width=Math.min(imageWidth,imageHeight*ratio),height=width/ratio;
+  return {x:(imageWidth-width)/imageWidth/2,y:(imageHeight-height)/imageHeight/2,width:width/imageWidth,height:height/imageHeight};
+}
+function showCrop(value,{displayOnly=false}={}){
+  $('#media-crop-screen').classList.toggle('crop-display-only',displayOnly);
+  $('#media-crop-screen').hidden=false;
+  pendingCropMedia={...value,crop:{...(value.crop||initialPhotoCrop())}};
+  renderCropFrame();
 }
 function renderCropFrame(){
   if(!pendingCropMedia)return;

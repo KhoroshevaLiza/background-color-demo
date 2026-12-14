@@ -2,7 +2,10 @@ const photoPixelsImage=new Image();
 const photoCache=new Map(),dominantCache=new Map();
 photoPixelsImage.src=mediaPhotoSource;
 photoPixelsImage.onload=()=>{if(activeScreen==='media')renderMediaScreen('media');if(applied.mode==='media')renderAppliedMedia();};
-const mediaPositions=[['Слева сверху','left top'],['Сверху по центру','center top'],['Справа сверху','right top'],['Слева','left center'],['По центру','center center'],['Справа','right center'],['Слева снизу','left bottom'],['Снизу по центру','center bottom'],['Справа снизу','right bottom']];
+const mediaPositions=[['Слева сверху','left top'],['По центру сверху','center top'],['Справа сверху','right top'],['Слева по центру','left center'],['По центру','center center'],['Справа по центру','right center'],['Слева снизу','left bottom'],['По центру снизу','center bottom'],['Справа снизу','right bottom']];
+function positionPointText(point){return `${Math.round(point.x)}% ${Math.round(point.y)}%`;}
+function mediaPositionLabel(value){return value.positionPoint?positionPointText(value.positionPoint):value.position;}
+function mediaPositionCSS(value){return value.positionPoint?`${value.positionPoint.x}% ${value.positionPoint.y}%`:mediaPositions.find(([label])=>label===value.position)?.[1]||'center center';}
 function photoCropCanvas(value,size){
   if(!photoPixelsImage.naturalWidth)return null;
   const crop=value.crop||{x:0,y:0,width:1,height:1};
@@ -24,15 +27,21 @@ function paintMediaSurface(host,source,overlay,value,target){
   const tile=value.type==='photo'&&value.fit==='Замостить'?tiledPhoto(value):null;
   let layer=host.querySelector('.media-tile-layer');
   if(!layer){layer=document.createElement('div');layer.className='media-tile-layer';host.insertBefore(layer,source);}
-  const position=mediaPositions.find(([label])=>label===value.position)?.[1]||'center center';
-  source.style.objectFit=value.fit==='Вписать'||value.fit==='Растянуть'?'contain':'cover';source.style.objectPosition=position;
-  source.style.position='absolute';source.style.width='100%';source.style.height=value.fit==='Растянуть'?'auto':'100%';source.style.left='0';
-  const vertical=position.includes('top')?0:position.includes('bottom')?100:50;
-  source.style.top=value.fit==='Растянуть'?vertical+'%':'0';
-  source.style.transform=value.fit==='Растянуть'?`translateY(-${vertical}%)`:'none';
+  const position=mediaPositionCSS(value);
+  // Stretch fills the section proportionally, cropping the overflow rather than distorting the image.
+  source.style.objectFit=value.fit==='Вписать'?'contain':'cover';
+  source.style.objectPosition=target==='preview'&&value.fit==='Растянуть'&&!value.positionChosen?position.split(' ')[0]+' top':position;
+  source.style.position='absolute';source.style.width='100%';source.style.height='100%';source.style.left='0';
+  source.style.top='0';source.style.transform='none';source.style.aspectRatio='auto';source.style.right='';
+  // Crop keeps a height-based scale: wide sections have side space, narrow ones clip centrally.
+  if(value.type==='photo'&&value.fit==='Кадрировать'){
+    const original=$('#media-preview-image'),width=source.naturalWidth||original.naturalWidth,height=source.naturalHeight||original.naturalHeight;
+    if(value.crop&&width&&height)source.style.aspectRatio=(width*value.crop.width)+' / '+(height*value.crop.height);
+    source.style.width='auto';source.style.left='50%';source.style.right='auto';source.style.transform='translateX(-50%)';source.style.objectPosition='center center';
+  }
   source.style.visibility=tile?'hidden':'visible';source.style.opacity=1;source.style.filter=mediaFilter(value,target);
   layer.hidden=!tile;
-  if(tile){layer.style.backgroundImage=`url("${tile.url}")`;layer.style.backgroundSize=target==='preview'?'auto 100%':`${tile.width}px ${tile.height}px`;layer.style.backgroundPosition='left top';layer.style.filter=mediaFilter(value,target);}
+  if(tile){layer.style.backgroundImage=`url("${tile.url}")`;layer.style.backgroundSize='auto 100%';layer.style.backgroundPosition='center center';layer.style.filter=mediaFilter(value,target);}
   overlay.style.background=mediaOverlay(value);overlay.style.opacity=1;
   host.style.opacity=value.alpha/100;
 }
@@ -60,13 +69,63 @@ $('#media-fit').onclick=()=>{
 const positionMenu=document.createElement('section');positionMenu.id='media-position-menu';positionMenu.hidden=true;positionMenu.setAttribute('aria-label','Расположение');
 positionMenu.innerHTML='<div class="media-position-heading"><span>Расположение</span><button id="media-position-apply" class="success" aria-label="Сохранить расположение"><img src="assets/save.svg" alt=""></button><button id="media-position-cancel" aria-label="Отменить расположение"><img src="assets/close.svg" alt=""></button></div><div class="media-position-content"><div id="media-position-grid"></div></div>';
 $('#dialog').append(positionMenu);
-let pendingMediaPosition=4;
+let pendingMediaPosition=4,pendingMediaPoint=null,positionPointDrag=null;
+// Recolor the supplied position glyphs for the current selection without changing their shapes.
+const positionIconFilters=document.createElementNS('http://www.w3.org/2000/svg','svg');
+positionIconFilters.setAttribute('width','0');positionIconFilters.setAttribute('height','0');positionIconFilters.style.position='absolute';positionIconFilters.setAttribute('aria-hidden','true');
+positionIconFilters.innerHTML='<defs><filter id="position-selected-color" color-interpolation-filters="sRGB"><feFlood flood-color="#7b62f8"/><feComposite in2="SourceGraphic" operator="in"/></filter><filter id="position-hover-color" color-interpolation-filters="sRGB"><feFlood flood-color="#3a14f5"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>';document.body.append(positionIconFilters);
+function pendingPositionValue(){return pendingMediaPoint?{position:positionPointText(pendingMediaPoint),positionPoint:{...pendingMediaPoint},positionChosen:true}:{position:mediaPositions[pendingMediaPosition][0],positionPoint:null,positionChosen:true};}
+function previewPendingPosition(){paintMediaSurface($('.media-preview-visual'),$('#media-preview-image'),$('#media-preview-style'),{...draft.media,...pendingPositionValue()},'preview');}
+function choosePositionPreset(index){pendingMediaPosition=index;pendingMediaPoint=null;renderPositionGrid();previewPendingPosition();}
+function arbitraryPositionIcon(point){
+  const grid=$('#media-position-grid'),style=getComputedStyle(grid);
+  const height=grid.getBoundingClientRect().height||parseFloat(style.width)*66/154;
+  const y=point.y/100*height,iconHeight=30.6062;
+  if(Math.abs(y-(height/2-37.84))<=iconHeight/2)return 1;
+  if(Math.abs(y-(height/2+38.68))<=iconHeight/2)return 7;
+  return 4;
+}
 function renderPositionGrid(){
   const grid=$('#media-position-grid');grid.replaceChildren();
-  [3,4,5].forEach((index,column)=>{const button=document.createElement('button');button.className='position-column position-column-'+column;button.setAttribute('aria-label',['Слева','По центру','Справа'][column]);button.setAttribute('aria-pressed',String(index===pendingMediaPosition));button.dataset.position=index;for(let row=0;row<3;row++){const marker=document.createElement('i');marker.className='position-mark';button.append(marker);}button.onclick=()=>{pendingMediaPosition=index;renderPositionGrid();paintMediaSurface($('.media-preview-visual'),$('#media-preview-image'),$('#media-preview-style'),{...draft.media,position:mediaPositions[index][0]},'preview');};grid.append(button);});
+  const background=document.createElement('img');background.className='position-background';background.src='assets/position-background.png';background.alt='';grid.append(background);
+  const veil=document.createElement('span');veil.className='position-background-veil';grid.append(veil);
+  mediaPositions.forEach(([label],index)=>{
+    const selected=!pendingMediaPoint&&index===pendingMediaPosition;
+    const button=document.createElement('button');button.className='position-point';button.setAttribute('aria-label',label);button.setAttribute('aria-pressed',String(selected));button.dataset.position=index;
+    button.style.left=`calc(50% + ${[-126.73,-.5,125.73][index%3]}px)`;button.style.top=`calc(50% + ${[-37.84,.42,38.68][Math.floor(index/3)]}px)`;
+    const icon=document.createElement('img');icon.className='position-icon position-icon-'+index;icon.src='assets/position-grid-'+index+'.svg';icon.alt='';button.append(icon);
+    button.onclick=()=>choosePositionPreset(index);grid.append(button);
+  });
+  if(pendingMediaPoint){
+    const marker=document.createElement('button');marker.className='position-point position-free-point';marker.setAttribute('aria-pressed','true');marker.setAttribute('aria-label','Произвольное расположение: '+positionPointText(pendingMediaPoint));
+    marker.style.left=pendingMediaPoint.x+'%';marker.style.top=pendingMediaPoint.y+'%';
+    const shape=arbitraryPositionIcon(pendingMediaPoint);
+    marker.innerHTML=`<img class="position-icon position-icon-${shape}" src="assets/position-grid-${shape}.svg" alt="">`;
+    marker.onkeydown=event=>{
+      if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;
+      event.preventDefault();const step=event.shiftKey?10:1;
+      pendingMediaPoint.x=Math.max(0,Math.min(100,pendingMediaPoint.x+(event.key==='ArrowLeft'?-step:event.key==='ArrowRight'?step:0)));
+      pendingMediaPoint.y=Math.max(0,Math.min(100,pendingMediaPoint.y+(event.key==='ArrowUp'?-step:event.key==='ArrowDown'?step:0)));
+      renderPositionGrid();previewPendingPosition();grid.querySelector('.position-free-point').focus({preventScroll:true});
+    };
+    grid.append(marker);
+  }
 }
-$('#media-position').onclick=()=>{closeSettingsMenus();const index=mediaPositions.findIndex(([label])=>label===draft.media.position);pendingMediaPosition=3+(index<0?1:index%3);renderPositionGrid();positionMenu.hidden=false;placeMediaPopup(positionMenu,$('#media-position'),{left:-16,top:-12,height:165,width:250});};
-$('#media-position-apply').onclick=()=>{patchMedia({position:mediaPositions[pendingMediaPosition][0]});positionMenu.hidden=true;};
+function chooseArbitraryPosition(event){
+  const rect=$('#media-position-grid').getBoundingClientRect();
+  pendingMediaPoint={x:Math.round(Math.max(0,Math.min(100,(event.clientX-rect.left)/rect.width*100))*10000)/10000,y:Math.round(Math.max(0,Math.min(100,(event.clientY-rect.top)/rect.height*100))*10000)/10000};
+  pendingMediaPosition=-1;renderPositionGrid();previewPendingPosition();
+}
+const positionGrid=$('#media-position-grid');
+positionGrid.onpointerdown=event=>{
+  if(event.button!==0||event.target.closest('[data-position]'))return;
+  event.preventDefault();positionPointDrag=event.pointerId;positionGrid.setPointerCapture(event.pointerId);chooseArbitraryPosition(event);
+};
+positionGrid.onpointermove=event=>{if(positionPointDrag===event.pointerId)chooseArbitraryPosition(event);};
+positionGrid.onpointerup=positionGrid.onpointercancel=event=>{if(positionPointDrag!==event.pointerId)return;positionPointDrag=null;if(positionGrid.hasPointerCapture(event.pointerId))positionGrid.releasePointerCapture(event.pointerId);};
+positionGrid.onlostpointercapture=()=>{positionPointDrag=null;};
+$('#media-position').onclick=()=>{closeSettingsMenus();const index=mediaPositions.findIndex(([label])=>label===draft.media.position);pendingMediaPoint=draft.media.positionPoint?{...draft.media.positionPoint}:null;pendingMediaPosition=pendingMediaPoint?-1:index<0?4:index;renderPositionGrid();positionMenu.hidden=false;placeMediaPopup(positionMenu,$('#media-position'),{left:-16,top:-12,height:positionMenu.offsetHeight,width:350});};
+$('#media-position-apply').onclick=()=>{patchMedia(pendingPositionValue());positionMenu.hidden=true;};
 $('#media-position-cancel').onclick=()=>{positionMenu.hidden=true;renderMediaSettings();};
 $('#media-style').onclick=()=>{
   const video=draft.media.type==='video';

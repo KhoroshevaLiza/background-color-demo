@@ -116,7 +116,7 @@
 .media-style-option>span{position:absolute;left:11px;top:50%;transform:translateY(-50%);white-space:pre-line;font-size:14px;line-height:17px;font-weight:400;letter-spacing:-.1974px;text-align:left;color:#000}
 .media-style-option.contrast-caption>span{color:#fff}
 #media-position-menu{position:absolute;z-index:50;width:250px;background:#f3f5f7;border-radius:12px;box-shadow:0 0 15px #0000001f,0 0 46px #0000001f;padding-bottom:4px}
-.media-position-heading{height:44px;display:flex;align-items:center;padding:0 4px 0 16px;gap:12px}
+.media-position-heading{height:44px;display:flex;align-items:center;padding:0 8px 0 16px;gap:12px}
 .media-position-heading>span{font-size:16px;font-weight:600;margin-right:auto}
 .media-position-heading button{width:24px;height:24px;display:grid;place-items:center;flex:none;border-radius:50%}
 #media-position-cancel img{width:10px;height:10px}
@@ -158,3 +158,27 @@
 #media-color-preview{cursor:pointer}
 #color-dialog-mine-colors{padding-bottom:0}
 #media-color-dialog .color-group-title{padding-left:2px}
+
+/* Only the pencil beside Display opens the reduced cropping toolbar. */
+#media-crop-screen.crop-display-only .crop-tools{display:none}
+#media-crop-screen.crop-display-only .crop-zoom{left:796px;width:132px;object-fit:none;object-position:left center;border-radius:18px}
+/* The shared nine-position editor follows the enlarged Figma layout. */
+#media-position-menu{width:350px}
+#media-position-grid{width:318px;height:auto;aspect-ratio:154 / 66;background:#3333330d;overflow:hidden}
+#media-position-grid>.position-background{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:8px;pointer-events:none}
+#media-position-grid>.position-background-veil{position:absolute;inset:0;background:#33333326;pointer-events:none}
+#media-position-grid{touch-action:none;cursor:pointer}
+#media-position-grid>.position-point{position:absolute;transform:translate(-50%,-50%);width:20px;height:20px;background:none;border-radius:6px;display:grid;place-items:center}
+#media-position-grid .position-point .position-dot{position:absolute;left:calc(50% - 1.5px);top:calc(50% - 1.5px)}
+#media-position-grid .position-point .position-icon{visibility:visible;position:absolute;filter:brightness(0) invert(1)}
+#media-position-grid .position-point[aria-pressed=true] .position-icon{filter:url(#position-selected-color)}
+#media-position-grid .position-point:not([aria-pressed=true]):hover .position-icon{filter:url(#position-hover-color)}
+#media-position-grid .position-point:focus-visible{outline:1px solid #7b62f8;outline-offset:0}
+#media-position-grid .position-free-point{z-index:1;cursor:pointer;width:32px;height:32px}
+
+
+#media-position-grid .position-point img{pointer-events:none}
+
+/* Center the visible glyph, compensating for transparent space in the supplied SVGs. */
+#media-position-grid .position-free-point .position-icon-1{translate:0 8.3031px}
+#media-position-grid .position-free-point .position-icon-7{translate:0 -8.3031px}

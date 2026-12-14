@@ -17,7 +17,7 @@ footer{height:49px}
 .pin[hidden]{display:none}
 
 /* Section layers: background, translucent content, visual controls, dialog. */
-.editor-detail{clip-path:inset(86px 94px 635px 103px)}
+.editor-detail{clip-path:inset(86px 94px 640px 103px)}
 .section-outline{position:absolute;left:103px;top:141px;width:816px;height:450px;border:1px solid #7b62f8;border-radius:2px;pointer-events:none}
 .section-background{z-index:1}
 .section-content-overlay{position:absolute;left:128px;top:166px;width:766px;height:400px;background:rgba(218,218,218,.12);border-radius:4px;pointer-events:none;z-index:2}
