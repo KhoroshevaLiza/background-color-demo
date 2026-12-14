@@ -169,10 +169,11 @@
 #media-position-grid>.position-background-veil{position:absolute;inset:0;background:#33333326;pointer-events:none}
 #media-position-grid{touch-action:none;cursor:pointer}
 #media-position-grid>.position-point{position:absolute;transform:translate(-50%,-50%);width:20px;height:20px;background:none;border-radius:6px;display:grid;place-items:center}
-#media-position-grid .position-point .position-dot{position:absolute;left:calc(50% - 1.5px);top:calc(50% - 1.5px)}
-#media-position-grid .position-point .position-icon{visibility:visible;position:absolute;filter:brightness(0) invert(1)}
-#media-position-grid .position-point[aria-pressed=true] .position-icon{filter:url(#position-selected-color)}
-#media-position-grid .position-point:not([aria-pressed=true]):hover .position-icon{filter:url(#position-hover-color)}
+#media-position-grid .position-point[data-position]:not([aria-pressed=true])::before{content:'';width:7px;height:7px;border-radius:50%;background:#fff}
+#media-position-grid .position-point .position-icon{visibility:hidden;position:absolute;filter:brightness(0) invert(1)}
+#media-position-grid .position-point[aria-pressed=true] .position-icon{visibility:visible;filter:brightness(0) invert(1)}
+#media-position-grid .position-point:not([aria-pressed=true]):is(:hover,:focus-visible)::before{visibility:hidden}
+#media-position-grid .position-point:not([aria-pressed=true]):is(:hover,:focus-visible) .position-icon{visibility:visible}
 #media-position-grid .position-point:focus-visible{outline:1px solid #7b62f8;outline-offset:0}
 #media-position-grid .position-free-point{z-index:1;cursor:pointer;width:32px;height:32px}
 
@@ -180,5 +181,11 @@
 #media-position-grid .position-point img{pointer-events:none}
 
 /* Center the visible glyph, compensating for transparent space in the supplied SVGs. */
-#media-position-grid .position-free-point .position-icon-1{translate:0 8.3031px}
-#media-position-grid .position-free-point .position-icon-7{translate:0 -8.3031px}
+#media-position-grid .position-icon-0{translate:7.76955px 8.3031px}
+#media-position-grid .position-icon-1{translate:0 8.3031px}
+#media-position-grid .position-icon-2{translate:-7.76955px 8.3031px}
+#media-position-grid .position-icon-3{translate:7.76955px 0}
+#media-position-grid .position-icon-5{translate:-7.76955px 0}
+#media-position-grid .position-icon-6{translate:7.76955px -8.3031px}
+#media-position-grid .position-icon-7{translate:0 -8.3031px}
+#media-position-grid .position-icon-8{translate:-7.76955px -8.3031px}

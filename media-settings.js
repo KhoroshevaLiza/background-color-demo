@@ -87,8 +87,8 @@ function arbitraryPositionIcon(point){
   const grid=$('#media-position-grid'),style=getComputedStyle(grid);
   const height=grid.getBoundingClientRect().height||parseFloat(style.width)*66/154;
   const y=point.y/100*height,iconHeight=30.6062;
-  if(Math.abs(y-(height/2-37.84))<=iconHeight/2)return 1;
-  if(Math.abs(y-(height/2+38.68))<=iconHeight/2)return 7;
+  if(Math.abs(y-(15))<=iconHeight/2)return 1;
+  if(Math.abs(y-(height-15))<=iconHeight/2)return 7;
   return 4;
 }
 function renderPositionGrid(){
@@ -98,7 +98,7 @@ function renderPositionGrid(){
   mediaPositions.forEach(([label],index)=>{
     const selected=!pendingMediaPoint&&index===pendingMediaPosition;
     const button=document.createElement('button');button.className='position-point';button.setAttribute('aria-label',label);button.setAttribute('aria-pressed',String(selected));button.dataset.position=index;
-    button.style.left=`calc(50% + ${[-126.73,-.5,125.73][index%3]}px)`;button.style.top=`calc(50% + ${[-37.84,.42,38.68][Math.floor(index/3)]}px)`;
+    button.style.left=['15px','50%','calc(100% - 15px)'][index%3];button.style.top=['15px','50%','calc(100% - 15px)'][Math.floor(index/3)];
     const icon=document.createElement('img');icon.className='position-icon position-icon-'+index;icon.src='assets/position-grid-'+index+'.svg';icon.alt='';button.append(icon);
     button.onclick=()=>choosePositionPreset(index);grid.append(button);
   });
