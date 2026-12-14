@@ -85,7 +85,7 @@ function previewPendingPosition(){paintMediaSurface($('.media-preview-visual'),$
 function choosePositionPreset(index){pendingMediaPosition=index;pendingMediaPoint=null;renderPositionGrid();previewPendingPosition();}
 function arbitraryPositionIcon(point){
   const grid=$('#media-position-grid'),style=getComputedStyle(grid);
-  const height=grid.getBoundingClientRect().height||parseFloat(style.width)*66/154;
+  const height=grid.getBoundingClientRect().height||parseFloat(style.width)*547/877;
   const y=point.y/100*height,iconHeight=30.6062;
   if(Math.abs(y-(15))<=iconHeight/2)return 1;
   if(Math.abs(y-(height-15))<=iconHeight/2)return 7;
@@ -93,7 +93,7 @@ function arbitraryPositionIcon(point){
 }
 function renderPositionGrid(){
   const grid=$('#media-position-grid');grid.replaceChildren();
-  const background=document.createElement('img');background.className='position-background';background.src='assets/position-background.png';background.alt='';grid.append(background);
+  const background=document.createElement('img');background.className='position-background';background.src='assets/photo.png';background.alt='';grid.append(background);
   const veil=document.createElement('span');veil.className='position-background-veil';grid.append(veil);
   mediaPositions.forEach(([label],index)=>{
     const selected=!pendingMediaPoint&&index===pendingMediaPosition;
