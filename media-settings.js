@@ -33,15 +33,21 @@ function paintMediaSurface(host,source,overlay,value,target){
   source.style.objectPosition=target==='preview'&&value.fit==='Растянуть'&&!value.positionChosen?position.split(' ')[0]+' top':position;
   source.style.position='absolute';source.style.width='100%';source.style.height='100%';source.style.left='0';
   source.style.top='0';source.style.transform='none';source.style.aspectRatio='auto';source.style.right='';
-  // Crop keeps a height-based scale: wide sections have side space, narrow ones clip centrally.
+  // The applied crop keeps its intrinsic size when either section dimension changes.
+  // Only the small settings preview scales the fragment to its own height.
   if(value.type==='photo'&&value.fit==='Кадрировать'){
     const original=$('#media-preview-image'),width=source.naturalWidth||original.naturalWidth,height=source.naturalHeight||original.naturalHeight;
     if(value.crop&&width&&height)source.style.aspectRatio=(width*value.crop.width)+' / '+(height*value.crop.height);
     source.style.width='auto';source.style.left='50%';source.style.right='auto';source.style.transform='translateX(-50%)';source.style.objectPosition='center center';
+    if(target==='applied'&&width&&height){
+      source.style.width=(width*(value.crop?.width||1))+'px';
+      source.style.height=(height*(value.crop?.height||1))+'px';
+      source.style.top='50%';source.style.transform='translate(-50%,-50%)';
+    }
   }
   source.style.visibility=tile?'hidden':'visible';source.style.opacity=1;source.style.filter=mediaFilter(value,target);
   layer.hidden=!tile;
-  if(tile){layer.style.backgroundImage=`url("${tile.url}")`;layer.style.backgroundSize='auto 100%';layer.style.backgroundPosition='center center';layer.style.filter=mediaFilter(value,target);}
+  if(tile){layer.style.backgroundImage=`url("${tile.url}")`;layer.style.backgroundSize=target==='applied'?`${tile.width}px ${tile.height}px`:'auto 100%';layer.style.backgroundPosition='center center';layer.style.filter=mediaFilter(value,target);}
   overlay.style.background=mediaOverlay(value);overlay.style.opacity=1;
   host.style.opacity=value.alpha/100;
 }
