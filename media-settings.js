@@ -119,11 +119,11 @@ function renderPositionGrid(){
   const grid=$('#media-position-grid');grid.replaceChildren();positionMenu.classList.toggle('buildings-position',draft.media.photoId==='buildings');positionMenu.classList.toggle('contain-position',draft.media.fit==='Вписать');
   const background=document.createElement('img');background.className='position-background';background.src=photoSource(draft.media);background.alt='';if(draft.media.fit==='Вписать')background.style.objectPosition=mediaPositionCSS(pendingPositionValue());grid.append(background);grid.style.aspectRatio=draft.media.sourceWidth?draft.media.sourceWidth+' / '+draft.media.sourceHeight:draft.media.photoId==='buildings'?'300 / 900':'877 / 547';
   // Wide edited sources retain their proportions while keeping the position editor usable.
-  grid.style.width='';positionMenu.style.width='';grid.style.minHeight=draft.media.fit==='Растянуть'?'100px':'';
+  grid.style.width='';positionMenu.style.width='';grid.style.minHeight='';
   if(draft.media.fit==='Растянуть'){
     const ratio=draft.media.sourceWidth?draft.media.sourceWidth/draft.media.sourceHeight:draft.media.photoId==='buildings'?1/3:877/547;
-    const width=Math.max(draft.media.photoId==='buildings'?200:318,100*ratio);
-    grid.style.width=width+'px';positionMenu.style.width=(width+32)+'px';
+    const width=Math.min(600,600*ratio,Math.max(draft.media.photoId==='buildings'?200:318,100*ratio));
+    grid.style.width=width+'px';positionMenu.style.width=Math.max(232,width+32)+'px';
   }
   const veil=document.createElement('span');veil.className='position-background-veil';grid.append(veil);
   mediaPositions.forEach(([label],index)=>{
@@ -154,6 +154,13 @@ function chooseArbitraryPosition(event){
   pendingMediaPosition=-1;renderPositionGrid();previewPendingPosition();
 }
 const positionGrid=$('#media-position-grid');
+function syncPositionPointSpacing(){
+ const width=positionGrid.clientWidth,height=positionGrid.clientHeight;if(!width||!height)return;
+ // Three rows/columns, 15px to the outer centers, and 7px visible dots.
+ positionGrid.classList.toggle('position-points-crowded',Math.min((width-30)/2-7,(height-30)/2-7)<12);
+}
+new ResizeObserver(syncPositionPointSpacing).observe(positionGrid);
+
 positionGrid.onpointerdown=event=>{
   if(event.button!==0||event.target.closest('[data-position]'))return;
   event.preventDefault();positionPointDrag=event.pointerId;positionGrid.setPointerCapture(event.pointerId);chooseArbitraryPosition(event);
