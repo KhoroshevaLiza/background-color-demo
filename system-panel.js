@@ -39,11 +39,11 @@ systemPanel.innerHTML=`
   </div>
  </div>
  <div class="system-box system-color-options" data-system-section="color" aria-label="Настройки цвета" hidden>
-  <h2 class="system-heading">Произвольный цвет с выбором из готовых</h2>
+  <h2 class="system-heading">Произвольный цвет<br>с выбором из готовых</h2>
   <div class="system-white"><button class="system-radio" role="radio" data-color-state="first" aria-checked="true">Первый вход</button><button class="system-radio" role="radio" data-color-state="typical" aria-checked="false">Типовое</button></div>
   <div class="system-caption">Настройки</div><div class="system-white"><button class="system-radio" role="radio" data-color-state="none" data-color-none aria-checked="false">С элементом "Без цвета"</button></div>
-  <h2 class="system-heading">Настройка цвета в палитре</h2><div class="system-white"><button class="system-radio" role="radio" data-color-state="primary" aria-checked="false">Типовое</button></div>
-  <h2 class="system-heading">Произвольный цвет в абсолюте</h2><div class="system-white"><button class="system-radio" role="radio" data-color-state="absolute" aria-checked="false">Типовое</button></div>
+  <h2 class="system-heading">Произвольный цвет<br>без выбора из готовых</h2>
+  <div class="system-white" role="radiogroup" aria-label="Произвольный цвет без выбора из готовых"><button class="system-radio" role="radio" data-color-state="absolute" aria-checked="false" aria-describedby="system-absolute-caption">Типовое</button><div class="system-radio-caption" id="system-absolute-caption">в абсолюте</div><button class="system-radio" role="radio" data-color-state="primary" aria-checked="false" aria-describedby="system-primary-caption">Максимальное</button><div class="system-radio-caption" id="system-primary-caption">только для палитр на inside</div></div>
  </div>
  <div class="system-box system-contacts">
   <div class="system-contact"><img src="assets/system-designer.svg" alt=""><div class="system-contact-details"><span>Хорошева Елизавета</span><a class="system-link" href="https://online.saby.ru/opendoc.html?guid=019ed4f2-cfc4-763a-9d8e-5cae6800bbc9&amp;client=3" target="_blank" rel="noopener noreferrer">Согласование макета</a><div class="system-documentation"><a class="system-link" href="https://online.sbis.ru/page/kbase_entity/e21d444a-6582-4d78-a5b9-575d34825fd3?folderId=82f63ae4-9e32-433c-9f9e-a51f708ca628" target="_blank" rel="noopener noreferrer">Описание</a><div class="system-platform-links"><span class="system-platform-icon"><img src="assets/system-web.svg" alt=""></span><a class="system-link" href="https://wi.saby.ru/page/autodoc-ts/ExtControls/richColorPicker/BackgroundDecoration" target="_blank" rel="noopener noreferrer">API</a><a class="system-link" href="https://link.sbis.ru/page/kbase_entity/9493ce80-3092-4d1c-951a-90344850714d?folderId=3c0ac82a-5f79-4ea5-be5c-550eb7d263b8" target="_blank" rel="noopener noreferrer">WI</a></div></div></div></div>

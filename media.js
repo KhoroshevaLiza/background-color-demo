@@ -1,10 +1,11 @@
-let finderSelection=null,pendingCropMedia=null;
+function photoSource(value){if(value?.sourceData)return value.sourceData;return value?.photoId==='buildings'?'assets/photo-buildings.png':'assets/photo.png';}
+let finderSelection=null,pendingCropMedia=null,cropEditsSource=false;
 const mediaStyleControls=[$('#media-style').closest('.media-property'),$('#media-style-color-row'),$('#media-style-strength')];
 const mediaColorEditor=document.createElement('div');mediaColorEditor.className='media-color-editor';
 $('#media-style-color-row').append(mediaColorEditor);mediaColorEditor.append($('#media-style-color'),$('#media-style-color-reset'));
 const mediaStyles=['Оригинал','Горизонтальный градиент','Вертикальный градиент','Затемнение','Осветление'];
 const positionedMediaFits=new Set(['Вписать','Растянуть']);
-const defaultMedia=type=>({type,style:0,fit:'Кадрировать',position:'По центру',alpha:100,blur:0,contrast:100,saturation:100,temperature:0,strength:50});
+const defaultMedia=type=>({type,style:0,fit:type==='photo'?'Растянуть':'Кадрировать',position:'По центру',alpha:100,blur:0,contrast:100,saturation:100,temperature:0,strength:50});
 function mediaFilter(value,target){
   const temperature=Math.max(-50,Math.min(50,value.temperature||0));
   let tint='';
@@ -48,7 +49,7 @@ function renderMediaScreen(screen){
     context.font=style.font;context.letterSpacing=style.letterSpacing;
     $('#media-screen').style.setProperty('--photo-label-width',context.measureText(reference.textContent).width+'px');
   }
-  $('#media-preview-image').src=video?'assets/video-poster.png':'assets/photo.png';
+  $('#media-preview-image').src=video?'assets/video-poster.png':photoSource(draft.media);
   $('#media-preview-image').style.filter=mediaFilter(value,'preview');
   $('#media-preview-image').style.opacity=value.alpha/100;
   applyPhotoCrop($('#media-preview-image'),value);
@@ -100,11 +101,11 @@ function renderAppliedMedia(){
   $('#background').style.display='none';$('#background-texture').hidden=true;$('#background-surface').style.filter='none';
   if(host.dataset.type!==value.type){
     host.replaceChildren();host.dataset.type=value.type;
-    const element=document.createElement(video?'video':'img');element.className='applied-media-source';element.src=video?'assets/nature.mp4':'assets/photo.png';
+    const element=document.createElement(video?'video':'img');element.className='applied-media-source';element.src=video?'assets/nature.mp4':photoSource(value);
     if(video){element.muted=true;element.loop=true;element.autoplay=true;element.playsInline=true;}else element.alt='';
     host.append(element);const overlay=document.createElement('div');overlay.className='applied-media-style';host.append(overlay);
   }
-  const source=host.querySelector('.applied-media-source');source.style.filter=mediaFilter(value,'applied');source.style.opacity=value.alpha/100;
+  const source=host.querySelector('.applied-media-source');if(!video&&source.getAttribute('src')!==photoSource(value))source.src=photoSource(value);source.style.filter=mediaFilter(value,'applied');source.style.opacity=value.alpha/100;
   applyPhotoCrop(source,value);
   source.style.objectFit=value.fit==='Вписать'?'contain':'cover';
   source.style.objectPosition=value.position==='Сверху'?'center top':value.position==='Снизу'?'center bottom':value.position==='Слева'?'left center':value.position==='Справа'?'right center':'center';
@@ -127,14 +128,14 @@ function chooseMediaFile(){
   if(!finderSelection)return;
   if(finderSelection==='video'&&typeof mediaVideoAllowed!=='undefined'&&!mediaVideoAllowed)return;
   $('#media-finder').hidden=true;
-  if(finderSelection==='photo'){showCrop(defaultMedia('photo'));}
+  if(finderSelection!=='video'){showCrop({...defaultMedia('photo'),photoId:finderSelection});}
   else{draft.media=defaultMedia('video');draft.mode='media';setScreen('media');renderMediaScreen('media');}
 }
 $('#finder-open').onclick=chooseMediaFile;
 function openCrop(options){showCrop(draft.media,options);}
-$('#media-edit').onclick=()=>openCrop();
+$('#media-edit').onclick=()=>openCrop({editSource:true});
 $('#media-crop').onclick=()=>openCrop({displayOnly:true});
-$('#crop-apply').onclick=()=>{draft.media=pendingCropMedia;draft.mode='media';pendingCropMedia=null;$('#media-crop-screen').hidden=true;setScreen('media');};
+$('#crop-apply').onclick=async()=>{if(cropEditsSource){const canvas=photoCropCanvas(pendingCropMedia);if(!canvas)return;pendingCropMedia={...pendingCropMedia,sourceData:canvas.toDataURL('image/png'),sourceWidth:canvas.width,sourceHeight:canvas.height,crop:null};await editedPhotoPixels(pendingCropMedia).decode();}draft.media=pendingCropMedia;draft.mode='media';pendingCropMedia=null;$('#media-crop-screen').hidden=true;setScreen('media');};
 $('#crop-cancel').onclick=()=>{pendingCropMedia=null;$('#media-crop-screen').hidden=true;if(!draft.media){setScreen('palette');openLoadMenu();}else renderMediaScreen('media');};
 // The two supplied files are the only available files. No file-system access or storage.
 function applyPhotoCrop(element,value){
@@ -149,10 +150,14 @@ function initialPhotoCrop(){
   const width=Math.min(imageWidth,imageHeight*ratio),height=width/ratio;
   return {x:(imageWidth-width)/imageWidth/2,y:(imageHeight-height)/imageHeight/2,width:width/imageWidth,height:height/imageHeight};
 }
-function showCrop(value,{displayOnly=false}={}){
+async function showCrop(value,{displayOnly=false,editSource=false}={}){
+  cropEditsSource=editSource;
+  const photo=$('#crop-photo');photo.src=photoSource(value);await photo.decode();
+  const scale=Math.min(877/photo.naturalWidth,547/photo.naturalHeight);
+  photo.style.width=photo.naturalWidth*scale+'px';photo.style.height=photo.naturalHeight*scale+'px';photo.style.left=(1024-photo.naturalWidth*scale)/2+'px';photo.style.top=(768-photo.naturalHeight*scale)/2+'px';
   $('#media-crop-screen').classList.toggle('crop-display-only',displayOnly);
   $('#media-crop-screen').hidden=false;
-  pendingCropMedia={...value,crop:{...(value.crop||initialPhotoCrop())}};
+  pendingCropMedia={...value,crop:{...(value.crop||{x:0,y:0,width:1,height:1})}};
   renderCropFrame();
 }
 function renderCropFrame(){

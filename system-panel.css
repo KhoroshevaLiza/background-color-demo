@@ -51,3 +51,5 @@ a.system-link{cursor:pointer}
 .system-task-caption{font-size:12px;line-height:15px;letter-spacing:-.1692px;color:#8991a9}
 .system-developer{padding-right:0}
 .system-contact-details{flex:1}
+
+.system-radio-caption{padding-left:20px;font-size:12px;line-height:20px;color:#999;margin-bottom:2px}

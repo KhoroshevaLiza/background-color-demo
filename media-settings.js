@@ -1,4 +1,7 @@
+const editedPhotoImages=new Map();
+function editedPhotoPixels(value){if(!editedPhotoImages.has(value.sourceData)){const img=new Image();img.src=value.sourceData;editedPhotoImages.set(value.sourceData,img);}return editedPhotoImages.get(value.sourceData);}
 const photoPixelsImage=new Image();
+const buildingsPixelsImage=new Image();buildingsPixelsImage.src=mediaBuildingsSource;
 const photoCache=new Map(),dominantCache=new Map();
 photoPixelsImage.src=mediaPhotoSource;
 photoPixelsImage.onload=()=>{if(activeScreen==='media')renderMediaScreen('media');if(applied.mode==='media')renderAppliedMedia();};
@@ -7,21 +10,23 @@ function positionPointText(point){return `${Math.round(point.x)}% ${Math.round(p
 function mediaPositionLabel(value){return value.positionPoint?positionPointText(value.positionPoint):value.position;}
 function mediaPositionCSS(value){return value.positionPoint?`${value.positionPoint.x}% ${value.positionPoint.y}%`:mediaPositions.find(([label])=>label===value.position)?.[1]||'center center';}
 function photoCropCanvas(value,size){
+  const photoPixelsImage=value.sourceData?editedPhotoPixels(value):value.photoId==='buildings'?buildingsPixelsImage:windowPhotoPixels();
   if(!photoPixelsImage.naturalWidth)return null;
   const crop=value.crop||{x:0,y:0,width:1,height:1};
   const canvas=document.createElement('canvas');canvas.width=size||Math.max(1,Math.round(crop.width*photoPixelsImage.naturalWidth));canvas.height=size||Math.max(1,Math.round(crop.height*photoPixelsImage.naturalHeight));
   canvas.getContext('2d').drawImage(photoPixelsImage,crop.x*photoPixelsImage.naturalWidth,crop.y*photoPixelsImage.naturalHeight,crop.width*photoPixelsImage.naturalWidth,crop.height*photoPixelsImage.naturalHeight,0,0,canvas.width,canvas.height);return canvas;
 }
+function windowPhotoPixels(){return photoPixelsImage;}
 function dominantPhotoColor(value){
-  const key=JSON.stringify(value.crop||null);if(dominantCache.has(key))return dominantCache.get(key);
+  const key=JSON.stringify([value.sourceData||value.photoId,value.crop||null]);if(dominantCache.has(key))return dominantCache.get(key);
   const canvas=photoCropCanvas(value,64);if(!canvas)return '#FFFFFF';
   const pixels=canvas.getContext('2d').getImageData(0,0,64,64).data,buckets=new Map();
   for(let i=0;i<pixels.length;i+=4){const r=pixels[i],g=pixels[i+1],b=pixels[i+2],light=(r+g+b)/3;if(light<25||light>240)continue;const key=[r>>5,g>>5,b>>5].join(',');const bucket=buckets.get(key)||[0,0,0,0];bucket[0]++;bucket[1]+=r;bucket[2]+=g;bucket[3]+=b;buckets.set(key,bucket);}
   const winner=[...buckets.values()].sort((a,b)=>b[0]-a[0])[0];const color=winner?'#'+winner.slice(1).map(c=>Math.round(c/winner[0]).toString(16).padStart(2,'0')).join('').toUpperCase():'#808080';dominantCache.set(key,color);return color;
 }
-function tiledPhoto(){
-  const key='original';if(photoCache.has(key))return photoCache.get(key);
-  const canvas=photoCropCanvas({});if(!canvas)return null;const tile={url:canvas.toDataURL('image/png'),width:canvas.width,height:canvas.height};photoCache.set(key,tile);return tile;
+function tiledPhoto(value={}){
+  const key=value.sourceData||value.photoId||'original';if(photoCache.has(key))return photoCache.get(key);
+  const canvas=photoCropCanvas({...value,crop:null});if(!canvas)return null;const tile={url:canvas.toDataURL('image/png'),width:canvas.width,height:canvas.height};photoCache.set(key,tile);return tile;
 }
 function paintMediaSurface(host,source,overlay,value,target){
   const tile=value.type==='photo'&&value.fit==='Замостить'?tiledPhoto(value):null;
@@ -30,7 +35,7 @@ function paintMediaSurface(host,source,overlay,value,target){
   const position=mediaPositionCSS(value);
   // Stretch fills the section proportionally, cropping the overflow rather than distorting the image.
   source.style.objectFit=value.fit==='Вписать'?'contain':'cover';
-  source.style.objectPosition=target==='preview'&&value.fit==='Растянуть'&&!value.positionChosen?position.split(' ')[0]+' top':position;
+  source.style.objectPosition=position;
   source.style.position='absolute';source.style.width='100%';source.style.height='100%';source.style.left='0';
   source.style.top='0';source.style.transform='none';source.style.aspectRatio='auto';source.style.right='';
   // The applied crop keeps its intrinsic size when either section dimension changes.
@@ -69,7 +74,7 @@ function closeSettingsMenus(){hideTooltip();$('#media-options-menu').hidden=true
 function menuCloseButton(close){const button=document.createElement('button');button.className='media-menu-close';button.setAttribute('aria-label','Закрыть меню');const img=document.createElement('img');img.src='assets/close.svg';img.alt='';button.append(img);button.onclick=close;return button;}
 $('#media-fit').onclick=()=>{
   closeSettingsMenus();const menu=$('#media-options-menu');menu.className='media-options-menu media-fit-menu';menu.replaceChildren();
-  for(const fit of ['Вписать','Растянуть','Кадрировать','Замостить']){const button=document.createElement('button');button.className='media-fit-option';button.setAttribute('role','menuitemradio');button.setAttribute('aria-checked',String(draft.media.fit===fit));const dot=document.createElement('img');dot.src=draft.media.fit===fit?'assets/menu-radio-selected.svg':'assets/menu-radio-empty.svg';dot.alt='';button.append(dot,document.createTextNode(fit));button.onclick=()=>{patchMedia({fit});menu.hidden=true;};menu.append(button);}
+  for(const fit of ['Вписать','Растянуть','Кадрировать','Замостить']){const button=document.createElement('button');button.className='media-fit-option';button.setAttribute('role','menuitemradio');button.setAttribute('aria-checked',String(draft.media.fit===fit));const dot=document.createElement('img');dot.src=draft.media.fit===fit?'assets/menu-radio-selected.svg':'assets/menu-radio-empty.svg';dot.alt='';button.append(dot,document.createTextNode(fit));button.onclick=()=>{menu.hidden=true;if(fit==='Кадрировать'){showCrop({...draft.media,fit},{displayOnly:true});}else patchMedia({fit});};menu.append(button);}
   menu.append(menuCloseButton(()=>menu.hidden=true));menu.hidden=false;placeMediaPopup(menu,$('#media-fit'),{left:-30,top:-18,height:170,width:156});
 };
 const positionMenu=document.createElement('section');positionMenu.id='media-position-menu';positionMenu.hidden=true;positionMenu.setAttribute('aria-label','Расположение');
@@ -92,8 +97,8 @@ function arbitraryPositionIcon(point){
   return 4;
 }
 function renderPositionGrid(){
-  const grid=$('#media-position-grid');grid.replaceChildren();
-  const background=document.createElement('img');background.className='position-background';background.src='assets/photo.png';background.alt='';grid.append(background);
+  const grid=$('#media-position-grid');grid.replaceChildren();positionMenu.classList.toggle('buildings-position',draft.media.photoId==='buildings');positionMenu.classList.toggle('contain-position',draft.media.fit==='Вписать');
+  const background=document.createElement('img');background.className='position-background';background.src=photoSource(draft.media);background.alt='';if(draft.media.fit==='Вписать')background.style.objectPosition=mediaPositionCSS(pendingPositionValue());grid.append(background);grid.style.aspectRatio=draft.media.sourceWidth?draft.media.sourceWidth+' / '+draft.media.sourceHeight:draft.media.photoId==='buildings'?'300 / 900':'877 / 547';
   const veil=document.createElement('span');veil.className='position-background-veil';grid.append(veil);
   mediaPositions.forEach(([label],index)=>{
     const selected=!pendingMediaPoint&&index===pendingMediaPosition;
@@ -130,7 +135,7 @@ positionGrid.onpointerdown=event=>{
 positionGrid.onpointermove=event=>{if(positionPointDrag===event.pointerId)chooseArbitraryPosition(event);};
 positionGrid.onpointerup=positionGrid.onpointercancel=event=>{if(positionPointDrag!==event.pointerId)return;positionPointDrag=null;if(positionGrid.hasPointerCapture(event.pointerId))positionGrid.releasePointerCapture(event.pointerId);};
 positionGrid.onlostpointercapture=()=>{positionPointDrag=null;};
-$('#media-position').onclick=()=>{closeSettingsMenus();const index=mediaPositions.findIndex(([label])=>label===draft.media.position);pendingMediaPoint=draft.media.positionPoint?{...draft.media.positionPoint}:null;pendingMediaPosition=pendingMediaPoint?-1:index<0?4:index;renderPositionGrid();positionMenu.hidden=false;placeMediaPopup(positionMenu,$('#media-position'),{left:-16,top:-12,height:positionMenu.offsetHeight,width:350});};
+$('#media-position').onclick=()=>{closeSettingsMenus();const index=mediaPositions.findIndex(([label])=>label===draft.media.position);pendingMediaPoint=draft.media.positionPoint?{...draft.media.positionPoint}:null;pendingMediaPosition=pendingMediaPoint?-1:index<0?4:index;renderPositionGrid();positionMenu.hidden=false;placeMediaPopup(positionMenu,$('#media-position'),{left:-16,top:-12,height:positionMenu.offsetHeight,width:positionMenu.offsetWidth});};
 $('#media-position-apply').onclick=()=>{patchMedia(pendingPositionValue());positionMenu.hidden=true;};
 $('#media-position-cancel').onclick=()=>{positionMenu.hidden=true;renderMediaSettings();};
 $('#media-style').onclick=()=>{
@@ -138,7 +143,7 @@ $('#media-style').onclick=()=>{
   closeSettingsMenus();const menu=$('#media-options-menu');menu.className='media-options-menu media-style-menu'+(video?' media-video-style-menu':'');menu.replaceChildren();
   const labels=video?['Оригинал\nвидео','','','Затемнение\nвидео','Осветление\nвидео']:['Оригинал\nкартинки','Горизонтальный\nградиент','Вертикальный\nградиент','Затемнение\nкартинки','Осветление\nкартинки'];
   const indices=video?[0,3,4]:[0,1,2,3,4];
-  indices.forEach(index=>{const label=labels[index],button=document.createElement('button');button.className='media-style-option';button.classList.toggle('contrast-caption',index===0||index===3);button.setAttribute('aria-label',label.replace('\n',' '));button.setAttribute('aria-pressed',String(draft.media.style===index));const picture=document.createElement('div');picture.className='media-style-picture';const image=document.createElement('img');image.src=video?'assets/video-poster.png':'assets/photo.png';image.alt='';applyPhotoCrop(image,draft.media);const overlay=document.createElement('div');overlay.className='media-style-overlay';overlay.style.background=mediaOverlay({...draft.media,style:index,strength:50,styleColor:undefined,styleAlpha:100});picture.append(image,overlay);const caption=document.createElement('span');caption.textContent=label;button.append(picture,caption);button.onclick=()=>{const patch={style:index,strength:50};if(index===1||index===2){patch.styleColor=undefined;patch.styleAlpha=100;}patchMedia(patch);menu.hidden=true;};menu.append(button);});
+  indices.forEach(index=>{const label=labels[index],button=document.createElement('button');button.className='media-style-option';button.classList.toggle('contrast-caption',index===0||index===3);button.setAttribute('aria-label',label.replace('\n',' '));button.setAttribute('aria-pressed',String(draft.media.style===index));const picture=document.createElement('div');picture.className='media-style-picture';const image=document.createElement('img');image.src=video?'assets/video-poster.png':photoSource(draft.media);image.alt='';applyPhotoCrop(image,draft.media);const overlay=document.createElement('div');overlay.className='media-style-overlay';overlay.style.background=mediaOverlay({...draft.media,style:index,strength:50,styleColor:undefined,styleAlpha:100});picture.append(image,overlay);const caption=document.createElement('span');caption.textContent=label;button.append(picture,caption);button.onclick=()=>{const patch={style:index,strength:50};if(index===1||index===2){patch.styleColor=undefined;patch.styleAlpha=100;}patchMedia(patch);menu.hidden=true;};menu.append(button);});
   menu.append(menuCloseButton(()=>menu.hidden=true));menu.hidden=false;placeMediaPopup(menu,$('#media-style'),{left:-20,top:video?-53:0,height:indices.length*130+(indices.length-1)*6+(video?16:24),width:250});
 };
 $('#media-style-color').onclick=()=>openMediaColorDialog();

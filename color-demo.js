@@ -10,7 +10,39 @@ let standaloneState='first',colorDemoActive=false,backgroundCollectionView=null;
 const standaloneSavedFixtures=['#47382F','#E0C491','#F9F4EF'].map(color=>({color,alpha:100}));
 const standaloneHistoryFixtures=['#74675F','#D8B575','#FFFFFF'].map(color=>({color,alpha:100}));
 const usage=document.createElement('div');usage.className='color-usage';usage.hidden=true;$('#media-color-picker').append(usage);
+const textColorSettings={mode:'own',source:'Основной',strict:false,saturation:-28,lightness:9,opacity:100,public:true};
+const textColorModes=document.createElement('div');textColorModes.className='text-color-modes';textColorModes.hidden=true;
+textColorModes.innerHTML='<div class="text-color-toggle" role="group" aria-label="Способ задания цвета"><button data-text-color-mode="derived">Производный</button><button data-text-color-mode="own">Свой цвет</button></div><div class="text-color-derived" hidden><p>Цвет будет рассчитываться автоматически от исходного<br>- просто задайте параметры расчета</p><div class="text-color-source"><span>От цвета</span><div class="text-color-source-field"><button class="text-color-source-button" aria-label="Исходный цвет" aria-haspopup="menu" aria-expanded="false">Основной<img src="assets/arrow.svg" alt=""></button><div class="text-color-source-menu" role="menu" aria-label="От цвета" hidden></div></div></div><div class="color-usage-title">Параметры расчета</div><label class="color-usage-item"><input type="checkbox" data-derived-flag="strict"><span>Строгое переопределение</span></label><div class="text-color-parameters"><label><span>Насыщенность</span><input type="number" data-derived-value="saturation" aria-label="Насыщенность производного цвета"></label><label><span>Светлота</span><input type="number" data-derived-value="lightness" aria-label="Светлота производного цвета"></label><label><span>Непрозрачность</span><input type="number" min="0" max="100" data-derived-value="opacity" aria-label="Непрозрачность производного цвета"></label></div><label class="color-usage-item text-color-public"><input type="checkbox" data-derived-flag="public"><span>Публичный</span></label></div>';
+$('#media-color-picker').prepend(textColorModes);
+const textColorSourceButton=textColorModes.querySelector('.text-color-source-button'),textColorSourceMenu=textColorModes.querySelector('.text-color-source-menu');
+function closeTextColorSourceMenu(){textColorSourceMenu.hidden=true;textColorSourceButton.setAttribute('aria-expanded','false');}
+function renderTextColorSourceMenu(){
+ textColorSourceMenu.replaceChildren();
+ for(const label of ['Основной','Иконки','Обводка','Фон']){
+  const item=document.createElement('button');item.textContent=label;item.setAttribute('role','menuitemradio');item.setAttribute('aria-checked',String(textColorSettings.source===label));
+  item.onclick=()=>{textColorSettings.source=label;textColorSourceButton.firstChild.textContent=label;closeTextColorSourceMenu();textColorSourceButton.focus();};textColorSourceMenu.append(item);
+ }
+}
+textColorSourceButton.onclick=()=>{const open=textColorSourceMenu.hidden;renderTextColorSourceMenu();textColorSourceMenu.hidden=!open;textColorSourceButton.setAttribute('aria-expanded',String(open));};
+document.addEventListener('pointerdown',event=>{if(!textColorModes.querySelector('.text-color-source-field').contains(event.target))closeTextColorSourceMenu();});
+textColorModes.addEventListener('keydown',event=>{if(event.key==='Escape'&&!textColorSourceMenu.hidden){event.preventDefault();event.stopPropagation();closeTextColorSourceMenu();textColorSourceButton.focus();}});
+
+function renderTextColorMode(enabled){
+ closeTextColorSourceMenu();
+ textColorModes.hidden=!enabled;
+ const derived=enabled&&textColorSettings.mode==='derived';
+ mediaColorDialog.classList.toggle('text-color-derived-dialog',derived);
+ $('#media-color-picker .picker-controls').hidden=derived;
+ textColorModes.querySelector('.text-color-derived').hidden=!derived;
+ textColorModes.querySelectorAll('[data-text-color-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.textColorMode===textColorSettings.mode)));
+ for(const input of textColorModes.querySelectorAll('[data-derived-value]'))input.value=textColorSettings[input.dataset.derivedValue];
+ for(const input of textColorModes.querySelectorAll('[data-derived-flag]'))input.checked=textColorSettings[input.dataset.derivedFlag];
+}
+textColorModes.querySelectorAll('[data-text-color-mode]').forEach(button=>button.onclick=()=>{textColorSettings.mode=button.dataset.textColorMode;renderTextColorMode(true);positionColorDialog();});
+textColorModes.querySelectorAll('[data-derived-value]').forEach(input=>input.oninput=()=>{textColorSettings[input.dataset.derivedValue]=Number(input.value);});
+textColorModes.querySelectorAll('[data-derived-flag]').forEach(input=>input.onchange=()=>{textColorSettings[input.dataset.derivedFlag]=input.checked;});
 function renderColorUsage(options){
+ renderTextColorMode(options.variable==='primary_text-color');
  usage.hidden=!options.variable;
  if(!options.variable)return;
  const states=colorUsageStates[options.variable];

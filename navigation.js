@@ -70,7 +70,7 @@ openLoadMenu=function(type,anchor){
   $('[data-upload-item="documents"]').hidden=!video&&!both;
   $('[data-upload-item="collection"]').hidden=video;
   $('.media-collection').hidden=video;
-  document.querySelectorAll('[data-file]').forEach(button=>button.hidden=!both&&button.dataset.file!==uploadMediaType);
+  document.querySelectorAll('[data-file]').forEach(button=>button.hidden=!both&&(uploadMediaType==='photo'?button.dataset.file==='video':button.dataset.file!=='video'));
   menu.hidden=false;$('#media-load-scroll').scrollTop=0;
   if((!both||popup)&&uploadAnchor?.isConnected){
     let left=-20,top=24;
