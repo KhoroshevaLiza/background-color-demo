@@ -80,6 +80,25 @@ $('#media-fit').onclick=()=>{
 const positionMenu=document.createElement('section');positionMenu.id='media-position-menu';positionMenu.hidden=true;positionMenu.setAttribute('aria-label','Расположение');
 positionMenu.innerHTML='<div class="media-position-heading"><span>Расположение</span><button id="media-position-apply" class="success" aria-label="Сохранить расположение"><img src="assets/save.svg" alt=""></button><button id="media-position-cancel" aria-label="Отменить расположение"><img src="assets/close.svg" alt=""></button></div><div class="media-position-content"><div id="media-position-grid"></div></div>';
 $('#dialog').append(positionMenu);
+const positionHeading=positionMenu.querySelector('.media-position-heading');
+let positionWindowDrag=null;
+positionHeading.onpointerdown=event=>{
+ if(event.button!==0||event.target.closest('button,input'))return;
+ event.preventDefault();event.stopPropagation();
+ const rect=positionMenu.getBoundingClientRect(),parent=positionMenu.offsetParent;
+ positionWindowDrag={id:event.pointerId,x:event.clientX,y:event.clientY,left:rect.left,top:rect.top,scale:parent.getBoundingClientRect().width/parent.offsetWidth};
+ positionHeading.setPointerCapture(event.pointerId);
+};
+positionHeading.onpointermove=event=>{
+ const drag=positionWindowDrag;if(!drag||drag.id!==event.pointerId)return;
+ const parent=positionMenu.offsetParent.getBoundingClientRect(),rect=positionMenu.getBoundingClientRect();
+ const left=Math.max(8,Math.min(window.innerWidth-rect.width-8,drag.left+event.clientX-drag.x));
+ const top=Math.max(8,Math.min(window.innerHeight-44*drag.scale-8,drag.top+event.clientY-drag.y));
+ positionMenu.style.left=(left-parent.left)/drag.scale+'px';positionMenu.style.top=(top-parent.top)/drag.scale+'px';
+};
+const finishPositionWindowDrag=event=>{if(positionWindowDrag?.id!==event.pointerId)return;positionWindowDrag=null;if(positionHeading.hasPointerCapture(event.pointerId))positionHeading.releasePointerCapture(event.pointerId);};
+positionHeading.onpointerup=positionHeading.onpointercancel=positionHeading.onlostpointercapture=finishPositionWindowDrag;
+
 let pendingMediaPosition=4,pendingMediaPoint=null,positionPointDrag=null;
 // Recolor the supplied position glyphs for the current selection without changing their shapes.
 const positionIconFilters=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -99,6 +118,13 @@ function arbitraryPositionIcon(point){
 function renderPositionGrid(){
   const grid=$('#media-position-grid');grid.replaceChildren();positionMenu.classList.toggle('buildings-position',draft.media.photoId==='buildings');positionMenu.classList.toggle('contain-position',draft.media.fit==='Вписать');
   const background=document.createElement('img');background.className='position-background';background.src=photoSource(draft.media);background.alt='';if(draft.media.fit==='Вписать')background.style.objectPosition=mediaPositionCSS(pendingPositionValue());grid.append(background);grid.style.aspectRatio=draft.media.sourceWidth?draft.media.sourceWidth+' / '+draft.media.sourceHeight:draft.media.photoId==='buildings'?'300 / 900':'877 / 547';
+  // Wide edited sources retain their proportions while keeping the position editor usable.
+  grid.style.width='';positionMenu.style.width='';grid.style.minHeight=draft.media.fit==='Растянуть'?'100px':'';
+  if(draft.media.fit==='Растянуть'){
+    const ratio=draft.media.sourceWidth?draft.media.sourceWidth/draft.media.sourceHeight:draft.media.photoId==='buildings'?1/3:877/547;
+    const width=Math.max(draft.media.photoId==='buildings'?200:318,100*ratio);
+    grid.style.width=width+'px';positionMenu.style.width=(width+32)+'px';
+  }
   const veil=document.createElement('span');veil.className='position-background-veil';grid.append(veil);
   mediaPositions.forEach(([label],index)=>{
     const selected=!pendingMediaPoint&&index===pendingMediaPosition;
