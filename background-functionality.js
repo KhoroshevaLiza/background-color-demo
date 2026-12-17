@@ -22,7 +22,7 @@ openLoadMenu=function(type,anchor){
  openFeatureLoadMenu(type==='both'?availableMediaType():type,anchor);
  // The chip remains a floating upload menu even when only one file type is allowed.
  const menu=$('#media-load-menu');
- if(menu.classList.contains('media-load-popup'))uploadTitle.lastChild.textContent=backgroundFeatures.photo&&backgroundFeatures.video?'Загрузить картинку или видео':backgroundFeatures.photo?'Загрузить картинку':'Загрузить видео';
+ if(menu.classList.contains('media-load-popup'))uploadTitle.lastChild.textContent=backgroundFeatures.photo&&backgroundFeatures.video?'Загрузить картинку или видео':'Загрузить';
 };
 function resetDisabledFeature(feature){
  closeMediaOverlays();closeBackgroundMore();

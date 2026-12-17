@@ -100,3 +100,12 @@
 
 /* History remains available in My colors; drill-in editors focus on editing. */
 #picker-history,#gradient-history,#gradient-editor-history,#color-dialog-history{display:none}
+#media-load-menu[data-type=photo],#media-load-menu.media-load-popup[data-type=photo]{height:520px}
+
+#media-load-menu[data-type=photo] .upload-title>.media-glyph{display:inline-block}
+#media-load-menu[data-type=photo] .upload-title{gap:8px}
+
+#media-load-menu[data-type=video],#media-load-menu.media-load-popup[data-type=video]{width:236px;height:162px;padding-bottom:12px}
+#media-load-menu[data-type=video] .media-load-scroll,#media-load-menu[data-type=video] .media-load-items>button{width:220px}
+#media-load-menu[data-type=video] .upload-title{gap:8px}
+#media-load-menu[data-type=video] .upload-title>.media-glyph{display:inline-block}

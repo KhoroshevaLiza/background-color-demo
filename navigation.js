@@ -65,7 +65,7 @@ openLoadMenu=function(type,anchor){
   hideTooltip();$('#media-options-menu').hidden=true;
   const menu=$('#media-load-menu'),video=uploadMediaType==='video',both=uploadMediaType==='both',popup=uploadAnchor?.id==='media-replace'||uploadAnchor?.dataset.variantThree==='media'||uploadAnchor?.dataset.variantFour==='media'||(uploadAnchor?.dataset.navigation==='media'&&$('#dialog').dataset.mediaNavigation==='chip');
   menu.classList.toggle('media-load-popup',popup);
-  uploadTitle.lastChild.textContent=popup?'Загрузить картинку или видео':'Загрузить';
+  uploadTitle.lastChild.textContent=popup&&uploadMediaType==='both'?'Загрузить картинку или видео':'Загрузить';
   menu.dataset.type=uploadMediaType;menu.setAttribute('aria-label',both?'Картинка или видео':video?'Загрузить видео':'Загрузить картинку');
   $('[data-upload-item="documents"]').hidden=!video&&!both;
   $('[data-upload-item="collection"]').hidden=video;
@@ -92,6 +92,11 @@ openLoadMenu=function(type,anchor){
     placeMediaPopup(menu,uploadAnchor,{left,top});
     if(uploadAnchor.dataset.variantFour==='media'||(uploadAnchor.dataset.navigation==='media'&&$('#dialog').dataset.mediaNavigation==='chip'))menu.style.left=(($('#dialog').clientWidth-menu.offsetWidth)/2)+'px';
     if(uploadAnchor.dataset.navigation==='media'&&$('#dialog').dataset.mediaNavigation==='chip')menu.style.top='4px';
+    if(uploadMediaType==='video'&&uploadAnchor.dataset.navigation==='media'){
+      const firstChip=[...uploadAnchor.parentElement.children].find(element=>!element.hidden&&element.getBoundingClientRect().height>0)||uploadAnchor;
+      const parent=$('#dialog'),rect=parent.getBoundingClientRect(),scale=rect.width/parent.offsetWidth;
+      menu.style.top=(firstChip.getBoundingClientRect().top-rect.top)/scale+'px';
+    }
   }
 };
 $('#media-replace').onclick=event=>openLoadMenu('both',event.currentTarget);
