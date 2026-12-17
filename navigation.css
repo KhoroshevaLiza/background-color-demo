@@ -65,3 +65,33 @@
 #background-navigation:not(:has(>button:not([hidden]))){display:none}
 /* No empty action strip below video settings. */
 #background-navigation:not(:has(>button:not([hidden]))){display:none}
+.media-collection{gap:0;margin-top:7px}
+.media-collection-group{height:auto!important;padding:0 12px 14px 44px;gap:8px}
+.media-collection-title{margin-bottom:0}
+.media-collection-group{row-gap:3px}
+.media-collection-preview+.media-collection-preview{margin-top:5px}
+.media-collection-group:first-child{padding-bottom:12px}
+.media-collection-preview{width:278px!important;height:94px;border:0;display:flex;justify-content:center}
+.media-collection-image-frame{position:relative;width:100%;height:94px;overflow:hidden;flex:none}
+#media-load-menu:not([data-type=video]),#media-load-menu.media-load-popup:not([data-type=video]),#media-load-menu[data-type=both]:not(.media-load-popup){height:558px}
+.media-collection-preview::after{content:'';position:absolute;inset:0;box-sizing:border-box;border:1px solid #eaeaea;border-radius:6px;pointer-events:none}
+.media-load-scroll-shadow{position:absolute;height:8px;z-index:3;pointer-events:none}
+.media-load-scroll-shadow[hidden]{display:none}
+.media-load-scroll-shadow.bottom{background:linear-gradient(to bottom,#0000,#00000026);border-radius:0 0 8px 8px}
+.media-load-scroll-shadow.top{background:linear-gradient(to bottom,#00000026,#0000)}
+/* Collection hover follows the entire group, including its title and image spacing. */
+.media-collection-group{position:relative;background:transparent;cursor:pointer}
+.media-collection-group::before{content:'';position:absolute;inset:0 8px 10px 12px;border-radius:8px;pointer-events:none}
+.media-collection-group:hover::before{background:#f3f4f8}
+.media-collection-group>.media-collection-title{position:relative}
+.media-collection-preview{cursor:pointer}
+.media-collection-preview:hover{box-shadow:0 1px 4px #0003}
+.media-load-items button:hover{background:#f3f4f8}
+
+.media-collection-group:first-child::before{bottom:8px}
+.back-heading-caption{cursor:pointer}
+.back-heading-caption:focus-visible{outline:2px solid #f88f62;outline-offset:2px;border-radius:3px}
+.custom-gradient-arrow:hover:not(:disabled),.gradient-row-open:hover:not(:disabled),.back-round:hover:not(:disabled),.picker-heading>button:first-child:hover:not(:disabled){box-shadow:inset 0 0 0 1px #ccc}
+.back-navigation-group{display:flex;align-items:center;gap:6px;line-height:inherit;cursor:pointer}
+.back-navigation-group:hover>.back-heading-caption,.back-navigation-group:hover>.back-heading-label{color:#575757}
+.back-navigation-group>.back-round:hover,.back-navigation-group>button:first-child:hover{box-shadow:none}

@@ -136,11 +136,14 @@ function savedSwatch(value,onSelect){
   button.onclick=()=>{if(onSelect)onSelect(value);else{draft={...value};update();commit();}};
   return button;
 }
+function getMyDisplayColors(){
+  const seen=new Set();return [...getSavedColors(),...getHistoryColors()].filter(value=>{const key=colorKey(value);if(seen.has(key))return false;seen.add(key);return true;});
+}
 function renderSaved(){
-  const values=getSavedColors(),hasValues=values.length>0;
+  const values=getMyDisplayColors(),hasValues=values.length>0;
   $('#mine-block').hidden=!hasValues;
   $('#mine').replaceChildren();
-  for(const value of values.slice(0,19))$('#mine').append(savedSwatch(value));
+  for(const value of values)$('#mine').append(savedSwatch(value));
   if(hasValues){
     const more=document.createElement('button');more.className='mine-more';more.setAttribute('aria-label','Все мои цвета');more.title='Все мои цвета';
     more.onclick=()=>{if($('#mine-menu').hidden)openMine();else $('#mine-menu').hidden=true;};$('#mine').append(more);
@@ -225,6 +228,7 @@ function updatePreview(){
   renderEffects();
   syncPin();
   renderPicker();
+  if(activeScreen==='texture')renderTextures();
   if(activeScreen==='gradient')renderGradients();
   if(activeScreen==='gradient-editor')renderGradientEditor();
   if(typeof syncColorFormatFields==='function')syncColorFormatFields();
@@ -362,7 +366,7 @@ for(const selector of ['#hue-picker','#opacity-picker'])$(selector).onkeydown=ev
 };
 $('#open-picker').onclick=()=>{gradientPicker=false;delete draft.gradient;update();setScreen('picker');};
 $('#picker-back').onclick=()=>{setScreen(gradientPicker?'gradient-editor':'palette');update();};
-$('#preview').onclick=()=>{if(draft.gradient){setScreen('gradient-editor');}else{gradientPicker=false;setScreen('picker');}};
+$('#preview').onclick=()=>{if(activeScreen==='texture'){openTextureBaseColorDialog();return;}if(activeScreen==='gradient'){openGradientBaseColorDialog();return;}if(draft.gradient){if(activeScreen==='palette'){gradientPicker=false;setScreen('gradient');update();}else openGradientBaseColorDialog();}else{gradientPicker=false;setScreen('picker');}};
 const textureNames=['Без текстуры','Треугольники','Волны','Рельеф','Штрихи','Точки','Соты','Сетка'];
 function textureInk(color){
   if(!color)return '#000000';
@@ -450,12 +454,13 @@ function renderGradients(){
     const reversed=variant.type==='radial',colors=reversed?[...base.colors].reverse():[...base.colors],alphas=reversed?[...base.alphas].reverse():[...base.alphas];
     const value={...draft,color:colors[0],alpha:alphas[0],gradient:{...base,start:0,end:100,...variant,shape:reversed?'circle':undefined,colors,alphas,presetReversed:reversed}};
     const button=document.createElement('button');button.className='texture-option';button.style.background=gradientCSS(value,true);button.setAttribute('aria-label',`Градиент ${index+1}`);
-    button.onclick=()=>{draft=value;setScreen('palette');update();};options.append(button);
+    button.onclick=()=>{draft=structuredClone(value);setScreen('palette');update();};
+    const row=document.createElement('div');row.className='gradient-preset-row';
+    const arrow=document.createElement('button');arrow.className='custom-gradient-arrow';arrow.setAttribute('aria-label',`Настроить градиент ${index+1}`);
+    const icon=document.createElement('img');icon.src='assets/gradient-open.svg';icon.alt='';arrow.append(icon);
+    arrow.onclick=()=>{draft=structuredClone(value);gradientStop=0;setScreen('gradient-editor');update();};
+    row.append(button,arrow);options.append(row);
   });
-  const custom=document.createElement('button');custom.className='texture-option custom-gradient';custom.textContent='Свой градиент';
-  const arrow=document.createElement('span');arrow.className='custom-gradient-arrow';arrow.setAttribute('aria-hidden','true');
-  const icon=document.createElement('img');icon.src='assets/gradient-open.svg';icon.alt='';arrow.append(icon);custom.append(arrow);
-  custom.onclick=()=>{ensureGradient();setScreen('gradient-editor');update();};options.append(custom);
   renderGradientHistory();
 }
 function renderGradientHistory(){
@@ -497,6 +502,9 @@ function renderGradientEditor(){
       const row=document.createElement('div');row.className='gradient-color-row';row.dataset.stop=index;
       row.innerHTML=`<button class="swatch" aria-label="Изменить цвет ${index+1}"></button><span class="format">HEX<img src="assets/arrow.svg" alt=""></span><span class="hex-field"><span>#</span><input class="gradient-hex" maxlength="6" aria-label="Цвет ${index+1}"></span><label><input class="gradient-alpha" type="number" min="0" max="100" aria-label="Непрозрачность цвета ${index+1}">%</label>`;
       row.onpointerdown=()=>{gradientStop=index;renderGradientEditor();};
+      row.tabIndex=0;row.setAttribute('aria-label',`Настроить цвет ${index+1}`);
+      row.onclick=event=>{if(event.target.closest('button,input,.format,.hex-field,label'))return;openGradientPicker(index);};
+      row.onkeydown=event=>{if(event.target===row&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openGradientPicker(index);}};
       row.querySelector('button').onclick=()=>openGradientPicker(index);
       const open=document.createElement('button');open.className='gradient-row-open';open.setAttribute('aria-label',`Открыть выбор цвета ${index+1}`);
       const arrow=document.createElement('img');arrow.src='assets/gradient-open.svg';arrow.alt='';open.append(arrow);
@@ -528,7 +536,7 @@ function openGradientPicker(index){
   openGradientColorDialog(index,anchor);
 }
 $('#open-gradient').onclick=()=>{gradientPicker=false;setScreen('gradient');update();};
-$('#gradient-back').onclick=()=>{setScreen('palette');update();};
+$('#gradient-back').onclick=$('#gradient-back-label').onclick=()=>{setScreen('palette');update();};
 $('#gradient-editor-back').onclick=$('#gradient-breadcrumb').onclick=()=>{setScreen('gradient');update();};
 $('#gradient-home').onclick=()=>{setScreen('palette');update();};
 $('#gradient-type').onclick=()=>{const menu=$('#gradient-type-menu');menu.hidden=!menu.hidden;$('#gradient-type').setAttribute('aria-expanded',String(!menu.hidden));};
@@ -553,3 +561,5 @@ document.querySelectorAll('.gradient-stop').forEach((button,index)=>{
 });
 renderApplied();update();
 
+
+document.addEventListener('color-collection-change',renderSaved);

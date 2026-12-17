@@ -48,10 +48,29 @@ function openMediaColorDialog(){
 }
 function openGradientColorDialog(index,anchor){
   gradientStop=index;gradientPicker=false;renderGradientEditor();
-  openColorDialog({value:{color:draft.gradient.colors[index],alpha:draft.gradient.alphas[index]},anchor,onConfirm:value=>{changeGradientStop(index,value);update();}});
+  openColorDialog({value:{color:draft.gradient.colors[index],alpha:draft.gradient.alphas[index]},anchor,beside:true,alignPreview:true,onConfirm:value=>{changeGradientStop(index,value);update();}});
+}
+function openTextureBaseColorDialog(){
+ openColorDialog({value:{color:draft.color,alpha:draft.alpha},anchor:$('#preview'),beside:true,alignPreview:true,onConfirm:value=>{draft.color=value.color;draft.alpha=value.alpha;update();}});
+}
+function openGradientBaseColorDialog(){
+ if(!draft.gradient){openColorDialog({value:{color:draft.color,alpha:draft.alpha},anchor:$('#preview'),beside:true,alignPreview:true,onConfirm:value=>{draft.color=value.color;draft.alpha=value.alpha;update();}});return;}
+
+ const index=draft.gradient.presetReversed?1:0;
+ openColorDialog({value:{color:draft.gradient.colors[index],alpha:draft.gradient.alphas[index]},anchor:$('#preview'),beside:true,alignPreview:true,onConfirm:value=>{const previous=draft.gradient;draft.color=value.color;draft.alpha=value.alpha;const generated=defaultGradient();draft.gradient={...previous,colors:previous.presetReversed?[...generated.colors].reverse():generated.colors,alphas:previous.presetReversed?[...generated.alphas].reverse():generated.alphas};draft.color=draft.gradient.colors[0];draft.alpha=draft.gradient.alphas[0];update();}});
 }
 function positionColorDialog(){
   if(!colorDialogOptions||mediaColorDialog.hidden)return;
+  if(colorDialogOptions.beside){
+    let parent=$('#dialog').getBoundingClientRect();const width=mediaColorDialog.offsetWidth,height=mediaColorDialog.offsetHeight;
+    if(colorDialogOptions.alignPreview&&parent.left-width-8<8&&parent.width+width+24<=window.innerWidth){const dialog=$('#dialog'),delta=width+16-parent.left;dialog.style.left=(dialog.offsetLeft+delta)+'px';dialog.style.right='auto';parent=dialog.getBoundingClientRect();}
+    const anchor=colorDialogOptions.anchor.getBoundingClientRect();
+    let left=parent.left-width-8;if(left<8)left=parent.right+8;if(left+width>window.innerWidth-8)left=8;
+    const preview=$('#media-color-preview').getBoundingClientRect(),child=mediaColorDialog.getBoundingClientRect();
+    const alignedTop=anchor.top+anchor.height/2-(preview.top+preview.height/2-child.top);
+    const top=colorDialogOptions.alignPreview?alignedTop:Math.max(8,Math.min(window.innerHeight-height-8,anchor.top-80));
+    mediaColorDialog.style.left=(left-parent.left)+'px';mediaColorDialog.style.top=(top-parent.top)+'px';mediaColorDialog.style.right='auto';return;
+  }
   if(colorDialogOptions.position){mediaColorDialog.style.left=colorDialogOptions.position.left+'px';mediaColorDialog.style.top=colorDialogOptions.position.top+'px';mediaColorDialog.style.right='auto';return;}
   placeMediaPopup(mediaColorDialog,colorDialogOptions.anchor,{left:-16,top:-56,width:366,height:mediaColorDialog.offsetHeight});
 }
@@ -69,8 +88,8 @@ function retainColorDialogHistory(value){
 }
 function renderColorCollections(){
   if(mediaColorDialog.hidden)return;
-  const values=getSavedColors().filter(isPlainColor),list=$('#color-dialog-mine-colors');list.replaceChildren();colorMine.hidden=values.length===0;
-  for(const value of values.slice(0,19))list.append(savedSwatch(value,selectDialogColor));
+  const values=getMyDisplayColors().filter(isPlainColor),list=$('#color-dialog-mine-colors');list.replaceChildren();colorMine.hidden=values.length===0;
+  for(const value of values)list.append(savedSwatch(value,selectDialogColor));
   if(values.length){const more=document.createElement('button');more.className='mine-more';more.setAttribute('aria-label','Все мои цвета');more.title='Все мои цвета';more.onclick=()=>{if(!$('#mine-menu').hidden&&$('#mine-menu').parentElement===mediaColorDialog)$('#mine-menu').hidden=true;else openMine({host:mediaColorDialog,filter:isPlainColor,select:selectDialogColor});};list.append(more);}
   const history=getHistoryColors().filter(value=>isPlainColor(value)&&(!isSaved(value)||colorDialogHistoryPinned.has(colorKey(value))));
   colorHistory.hidden=history.length===0;

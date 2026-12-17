@@ -117,3 +117,21 @@ const mediaHeading=document.createElement('div');mediaHeading.className='media-d
 mediaHeading.innerHTML='<button class="back-round" aria-label="Назад к цвету"><img src="assets/picker-back.svg" alt=""></button><span>Картинка или видео</span>';
 $('#media-screen>.media-card').prepend(mediaHeading);
 mediaHeading.querySelector('button').onclick=()=>{retainWindowMedia();closeMediaOverlays();showColorSettings();};
+// Text captions beside a back arrow share its navigation action.
+for(const heading of document.querySelectorAll('.picker-heading')){
+ const back=heading.querySelector(':scope>button:first-child');
+ if(!back)continue;
+ for(const caption of heading.querySelectorAll(':scope>span')){
+  caption.classList.add('back-heading-caption');caption.tabIndex=0;caption.setAttribute('role','button');
+  caption.onclick=()=>back.click();
+  caption.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();back.click();}};
+ }
+}
+// The back arrow and caption form one hover/click area.
+for(const heading of document.querySelectorAll('.picker-heading')){
+ const back=heading.querySelector(':scope>button:first-child');
+ const caption=heading.querySelector(':scope>.back-heading-caption,:scope>.back-heading-label');
+ if(!back||!caption)continue;
+ const group=document.createElement('span');group.className='back-navigation-group';heading.insertBefore(group,back);group.append(back,caption);
+ group.onclick=event=>{if(event.target===group)back.click();};
+}
