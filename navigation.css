@@ -109,3 +109,4 @@
 #media-load-menu[data-type=video] .media-load-scroll,#media-load-menu[data-type=video] .media-load-items>button{width:220px}
 #media-load-menu[data-type=video] .upload-title{gap:8px}
 #media-load-menu[data-type=video] .upload-title>.media-glyph{display:inline-block}
+#media-load-menu[data-type=photo] .upload-title>.media-glyph,#media-load-menu[data-type=video] .upload-title>.media-glyph{display:none}
