@@ -387,7 +387,7 @@ for(const selector of ['#hue-picker','#opacity-picker'])$(selector).onkeydown=ev
 };
 $('#open-picker').onclick=()=>{gradientPicker=false;delete draft.gradient;update();setScreen('picker');};
 $('#picker-back').onclick=()=>{setScreen(gradientPicker?'gradient-editor':'palette');update();};
-$('#preview').onclick=()=>{if(activeScreen==='texture'){openTextureBaseColorDialog();return;}if(activeScreen==='gradient'){openGradientBaseColorDialog();return;}if(draft.gradient){if(activeScreen==='palette'){gradientPicker=false;setScreen('gradient');update();}else openGradientBaseColorDialog();}else{gradientPicker=false;setScreen('picker');}};
+$('#preview').onclick=()=>{if(activeScreen==='gradient-editor')return;if(activeScreen==='texture'){openTextureBaseColorDialog();return;}if(activeScreen==='gradient'){openGradientBaseColorDialog();return;}if(draft.gradient){if(activeScreen==='palette'){gradientPicker=false;setScreen('gradient');update();}else openGradientBaseColorDialog();}else{gradientPicker=false;setScreen('picker');}};
 const textureNames=['Без текстуры','Треугольники','Волны','Рельеф','Штрихи','Точки','Соты','Сетка'];
 function textureInk(color){
   if(!color)return '#000000';
@@ -455,7 +455,9 @@ function gradientCSS(value,opaque=false){
 }
 function defaultGradient(){
   const color=draft.color||'#FFFFFF',hsv=hexToHSV(color);
-  const second=hsvToHex({...hsv,s:hsv.s>.01?Math.min(1,hsv.s*2.464):0,v:hsv.v>.65?Math.max(0,hsv.v-(hsv.s>.01?0:.15)):Math.min(1,hsv.v+.25)});
+  // Saturated palette colors need brightness contrast as well as saturation contrast.
+  const brightness=hsv.s>.35?(hsv.v>.65?Math.max(0,hsv.v-.22):Math.min(1,hsv.v+.25)):(hsv.v>.65?Math.max(0,hsv.v-(hsv.s>.01?0:.15)):Math.min(1,hsv.v+.25));
+  const second=hsvToHex({...hsv,s:hsv.s>.01?Math.min(1,hsv.s*2.464):0,v:brightness});
   return {type:'linear',angle:90,start:0,end:100,radius:50,colors:[color,second],alphas:[draft.alpha,draft.alpha]};
 }
 function ensureGradient(){if(!draft.gradient){draft.color=draft.color||'#FFFFFF';draft.gradient=defaultGradient();}}

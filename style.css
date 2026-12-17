@@ -266,3 +266,8 @@ footer button:hover:not(:disabled){text-decoration:underline}
 .mine-color-divider[hidden]{display:none}
 #mine-list{scrollbar-width:none}
 #mine-list::-webkit-scrollbar{display:none}
+#gradient-breadcrumb{position:relative;top:1px;left:2px}
+
+#gradient-home img{position:relative;top:-1px}
+
+#dialog:has(>#gradient-editor:not([hidden])) #preview:hover{border-color:#d2d6da;cursor:default}
