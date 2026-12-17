@@ -95,3 +95,5 @@
 .back-navigation-group{display:flex;align-items:center;gap:6px;line-height:inherit;cursor:pointer}
 .back-navigation-group:hover>.back-heading-caption,.back-navigation-group:hover>.back-heading-label{color:#575757}
 .back-navigation-group>.back-round:hover,.back-navigation-group>button:first-child:hover{box-shadow:none}
+.gradient-preset-row:hover>.texture-option{border-color:#8f99a3}
+.gradient-preset-row>.custom-gradient-arrow:not(.on-dark-gradient):hover{box-shadow:inset 0 0 0 1px #8f99a3}

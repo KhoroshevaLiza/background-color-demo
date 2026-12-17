@@ -253,3 +253,16 @@ footer button:hover:not(:disabled){text-decoration:underline}
 .picker-heading .back-heading-label{font-size:inherit;font-weight:inherit;line-height:inherit;letter-spacing:inherit;text-align:left;cursor:pointer}
 .preview:hover{border-color:#999;cursor:pointer}
 .sv-picker:focus,.sv-picker:focus-visible,.picker-rail:focus,.picker-rail:focus-visible{outline:none}
+#dialog:has(>#picker-screen:not([hidden])) #preview:hover,#media-color-dialog:has(>#media-color-picker:not([hidden])) #media-color-preview:hover{border-color:#d2d6da;cursor:default}
+.gradient-preset-row>.custom-gradient-arrow{width:28px;height:28px;right:8px;display:grid;place-items:center}
+
+.gradient-preset-row>.custom-gradient-arrow{background:rgba(51,51,51,.1)}
+.gradient-preset-row>.custom-gradient-arrow img{filter:brightness(0) invert(.2)}
+.gradient-preset-row>.custom-gradient-arrow.on-dark-gradient{background:rgba(255,255,255,.1)}
+.gradient-preset-row>.custom-gradient-arrow.on-dark-gradient img{filter:brightness(0) invert(1)}
+
+.my-circles{position:relative}
+.mine-color-divider{position:absolute;width:1px;height:16px;background:#d2d6da;pointer-events:none}
+.mine-color-divider[hidden]{display:none}
+#mine-list{scrollbar-width:none}
+#mine-list::-webkit-scrollbar{display:none}

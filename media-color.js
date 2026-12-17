@@ -88,8 +88,8 @@ function retainColorDialogHistory(value){
 }
 function renderColorCollections(){
   if(mediaColorDialog.hidden)return;
-  const values=getMyDisplayColors().filter(isPlainColor),list=$('#color-dialog-mine-colors');list.replaceChildren();colorMine.hidden=values.length===0;
-  for(const value of values)list.append(savedSwatch(value,selectDialogColor));
+  const values=getMyDisplayColors().filter(isPlainColor),list=$('#color-dialog-mine-colors');colorMine.hidden=values.length===0;
+  renderMyCircles(list,values,selectDialogColor);
   if(values.length){const more=document.createElement('button');more.className='mine-more';more.setAttribute('aria-label','Все мои цвета');more.title='Все мои цвета';more.onclick=()=>{if(!$('#mine-menu').hidden&&$('#mine-menu').parentElement===mediaColorDialog)$('#mine-menu').hidden=true;else openMine({host:mediaColorDialog,filter:isPlainColor,select:selectDialogColor});};list.append(more);}
   const history=getHistoryColors().filter(value=>isPlainColor(value)&&(!isSaved(value)||colorDialogHistoryPinned.has(colorKey(value))));
   colorHistory.hidden=history.length===0;

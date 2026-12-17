@@ -96,6 +96,7 @@ function openMine(context=null){
 function toggleSaved(value){
   if(value.color===null)return;
   const pinned=isSaved(value);
+  const typicalDefault=pinned&&collectionDisplay.savedFallback.some(item=>colorKey(item)===colorKey(value))&&(typeof colorDemoActive!=='undefined'&&colorDemoActive?standaloneState==='typical':['typical','saved'].includes(systemState));
   if(!pinned){
     if(activeScreen==='picker'&&!gradientPicker&&!$('#dialog').hidden&&getHistoryColors().some(item=>colorKey(item)===colorKey(value)))pickerHistoryPinned.add(colorKey(value));
     if(typeof retainColorDialogHistory==='function')retainColorDialogHistory(value);
@@ -107,8 +108,14 @@ function toggleSaved(value){
     if(index<0)savedColors.unshift({...value});
   }else{
     savedColors.splice(index,1);
+    if(typicalDefault&&!getHistoryColors().some(item=>colorKey(item)===colorKey(value)))remember(value);
     menuSavedRows=menuSavedRows.filter(item=>colorKey(item)!==colorKey(value));
     if(getHistoryColors().some(item=>colorKey(item)===colorKey(value))&&!menuHistoryRows.some(item=>colorKey(item)===colorKey(value)))menuHistoryRows.unshift({...value});
+  }
+  if(!$('#mine-menu').hidden){
+    const filter=mineContext?.filter||(()=>true);
+    menuSavedRows=getSavedColors().filter(filter).map(item=>({...item}));
+    menuHistoryRows=getHistoryColors().filter(item=>filter(item)&&!isSaved(item)).map(item=>({...item}));
   }
   renderSaved();syncPin();syncTooltip();
   if(activeScreen==='picker')renderPickerHistory();
@@ -139,11 +146,25 @@ function savedSwatch(value,onSelect){
 function getMyDisplayColors(){
   const seen=new Set();return [...getSavedColors(),...getHistoryColors()].filter(value=>{const key=colorKey(value);if(seen.has(key))return false;seen.add(key);return true;});
 }
+const myCircleObservers=new WeakMap();
+function renderMyCircles(list,values,onSelect){
+ list.replaceChildren();list.classList.add('my-circles');
+ const visible=values.slice(0,19),savedKeys=new Set(getSavedColors().map(colorKey));
+ for(const value of visible)list.append(savedSwatch(value,onSelect));
+ const boundary=visible.findIndex(value=>!savedKeys.has(colorKey(value)));
+ if(boundary>0){const divider=document.createElement('span');divider.className='mine-color-divider';divider.setAttribute('aria-hidden','true');divider.dataset.boundary=boundary;list.append(divider);}
+ const sync=()=>{
+  const divider=list.querySelector('.mine-color-divider');if(!divider)return;
+  const colors=list.querySelectorAll('.saved-swatch'),index=Number(divider.dataset.boundary),before=colors[index-1],after=colors[index];
+  divider.hidden=!after||!before||Math.abs(before.offsetTop-after.offsetTop)>1;
+  if(!divider.hidden){divider.style.left=((before.offsetLeft+before.offsetWidth+after.offsetLeft)/2-1)+'px';divider.style.top=(after.offsetTop+(after.offsetHeight-16)/2)+'px';}
+ };
+ myCircleObservers.get(list)?.disconnect();const observer=new ResizeObserver(sync);observer.observe(list);myCircleObservers.set(list,observer);requestAnimationFrame(sync);
+}
 function renderSaved(){
   const values=getMyDisplayColors(),hasValues=values.length>0;
   $('#mine-block').hidden=!hasValues;
-  $('#mine').replaceChildren();
-  for(const value of values)$('#mine').append(savedSwatch(value));
+  renderMyCircles($('#mine'),values);
   if(hasValues){
     const more=document.createElement('button');more.className='mine-more';more.setAttribute('aria-label','Все мои цвета');more.title='Все мои цвета';
     more.onclick=()=>{if($('#mine-menu').hidden)openMine();else $('#mine-menu').hidden=true;};$('#mine').append(more);
@@ -445,6 +466,13 @@ function changeGradientStop(index,patch){
   if(patch.alpha!==undefined)alphas[index]=patch.alpha;
   draft.gradient={...g,colors,alphas,presetReversed:false};draft.color=colors[0];draft.alpha=alphas[0];
 }
+function gradientNeedsLightArrow(value){
+ const gradient=value.gradient;
+ const channels=[0,1,2].map(channel=>gradient.colors.reduce((sum,color,index)=>{const alpha=gradient.alphas[index]/100;return sum+parseInt(color.slice(1+channel*2,3+channel*2),16)*alpha+255*(1-alpha);},0)/gradient.colors.length/255);
+ const linear=channels.map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);
+ const luminance=linear[0]*.2126+linear[1]*.7152+linear[2]*.0722;
+ return 1.05/(luminance+.05)>(luminance+.05)/(.0331047666+.05);
+}
 function renderGradients(){
   const current=draft.gradient||defaultGradient();
   const base=current.presetReversed?{...current,colors:[...current.colors].reverse(),alphas:[...current.alphas].reverse()}:current;
@@ -456,7 +484,7 @@ function renderGradients(){
     const button=document.createElement('button');button.className='texture-option';button.style.background=gradientCSS(value,true);button.setAttribute('aria-label',`Градиент ${index+1}`);
     button.onclick=()=>{draft=structuredClone(value);setScreen('palette');update();};
     const row=document.createElement('div');row.className='gradient-preset-row';
-    const arrow=document.createElement('button');arrow.className='custom-gradient-arrow';arrow.setAttribute('aria-label',`Настроить градиент ${index+1}`);
+    const arrow=document.createElement('button');arrow.className='custom-gradient-arrow';arrow.classList.toggle('on-dark-gradient',gradientNeedsLightArrow(value));arrow.setAttribute('aria-label',`Настроить градиент ${index+1}`);
     const icon=document.createElement('img');icon.src='assets/gradient-open.svg';icon.alt='';arrow.append(icon);
     arrow.onclick=()=>{draft=structuredClone(value);gradientStop=0;setScreen('gradient-editor');update();};
     row.append(button,arrow);options.append(row);
