@@ -51,6 +51,7 @@ function openGradientColorDialog(index,anchor){
   openColorDialog({value:{color:draft.gradient.colors[index],alpha:draft.gradient.alphas[index]},anchor,beside:true,alignPreview:true,onConfirm:value=>{changeGradientStop(index,value);update();}});
 }
 function openTextureBaseColorDialog(){
+ if(draft.gradient){openGradientBaseColorDialog();return;}
  openColorDialog({value:{color:draft.color,alpha:draft.alpha},anchor:$('#preview'),beside:true,alignPreview:true,onConfirm:value=>{draft.color=value.color;draft.alpha=value.alpha;update();}});
 }
 function openGradientBaseColorDialog(){
