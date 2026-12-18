@@ -37,8 +37,9 @@ function syncTooltip(){
     });
   }
   $('#tooltip-pin').hidden=empty;
-  $('#tooltip-pin').setAttribute('aria-label',pinned?'Удалить из Моих цветов':'Добавить в Мои цвета');
-  $('#tooltip-pin').title=pinned?'Удалить из Моих цветов':'Добавить в Мои цвета';
+  const pinAction=pinned?'Открепить в Моих цветах':tooltipAnchor?.closest('#palette,#media-color-palette')?'Добавить в Мои цвета':'Закрепить в Моих цветах';
+  $('#tooltip-pin').setAttribute('aria-label',pinAction);
+  $('#tooltip-pin').title=pinAction;
   $('#tooltip-pin').setAttribute('aria-pressed',String(pinned));
   $('#tooltip-pin-icon').src=pinned?'assets/unpin.svg':'assets/pin.svg';
 }
@@ -125,8 +126,8 @@ function toggleSaved(value){
 function syncPin(){
   const pinned=isSaved(draft);
   $('.pin').setAttribute('aria-pressed',String(pinned));
-  $('.pin').setAttribute('aria-label',pinned?'Удалить из Моих цветов':'Добавить в Мои цвета');
-  $('.pin').title=pinned?'Удалить из Моих цветов':'Добавить в Мои цвета';
+  $('.pin').setAttribute('aria-label',pinned?'Открепить в Моих цветах':'Добавить в Мои цвета');
+  $('.pin').title=pinned?'Открепить в Моих цветах':'Добавить в Мои цвета';
   $('.pin img').src=pinned?'assets/unpin.svg':'assets/pin.svg';
 }
 function savedSwatch(value,onSelect){
@@ -198,7 +199,7 @@ function renderMenu(){
     }
     const select=mineContext?.select;
     name.onclick=()=>{if(select)select(value);else{draft={...value};update();commit();}};
-    const pinned=isSaved(value),action=pinned?'Удалить из Моих цветов':'Добавить в Мои цвета';
+    const pinned=isSaved(value),action=pinned?'Открепить в Моих цветах':'Закрепить в Моих цветах';
     const remove=document.createElement('button');remove.className='mine-remove';remove.setAttribute('aria-label',`${action} ${name.textContent}`);remove.setAttribute('aria-pressed',String(pinned));remove.title=action;
     const removeIcon=document.createElement('img');removeIcon.src=pinned?'assets/unpin.svg':'assets/pin.svg';removeIcon.alt='';remove.append(removeIcon);
     remove.onclick=()=>toggleSaved(value);
@@ -218,8 +219,10 @@ function renderMenu(){
   };
   menuSavedRows.forEach(addRow);
   if(menuHistoryRows.length){
-    const divider=document.createElement('div');divider.className='mine-history-divider';
-    const caption=document.createElement('span');caption.textContent='Ранее использовались';divider.append(caption);$('#mine-list').append(divider);
+    if(menuSavedRows.length){
+      const divider=document.createElement('div');divider.className='mine-history-divider';
+      const caption=document.createElement('span');caption.textContent='Ранее использовались';divider.append(caption);$('#mine-list').append(divider);
+    }
     menuHistoryRows.forEach(addRow);
   }
 }
@@ -236,13 +239,19 @@ function update(preservePicker=false){
   syncPin();
   if(!preservePicker)syncPickerFromDraft();
 }
+function updatePreviewTooltip(){
+  const preview=$('#preview');
+  if(activeScreen==='picker'||activeScreen==='gradient-editor')preview.removeAttribute('title');
+  else preview.title=draft.gradient?'Изменить начальный цвет':'Изменить цвет';
+}
 function updatePreview(){
+  updatePreviewTooltip();
   if(typeof renderMediaScreen==='function'&&activeScreen==='media')renderMediaScreen(activeScreen);
   const empty=draft.color===null,preview=$('#preview');
   preview.style.setProperty('--preview-color',empty?'#FFFFFF':draft.gradient?gradientCSS(draft):draft.color);
   $('#gradient-summary').hidden=!draft.gradient||gradientPicker;
   $('.fields').hidden=!!draft.gradient&&!gradientPicker;
-  if(draft.gradient){$('#gradient-summary').replaceChildren();draft.gradient.colors.forEach((color,index)=>{const button=document.createElement('button');button.textContent=color.slice(1);button.onclick=()=>openGradientPicker(index);$('#gradient-summary').append(button);if(index===0){const arrow=document.createElement('span');arrow.className='gradient-transition';const icon=document.createElement('img');icon.src='assets/gradient-transition.png';icon.alt='→';arrow.append(icon);$('#gradient-summary').append(arrow);}});}
+  if(draft.gradient){$('#gradient-summary').replaceChildren();draft.gradient.colors.forEach((color,index)=>{const label=document.createElement('span');label.className='gradient-summary-color';label.textContent=color.slice(1);$('#gradient-summary').append(label);if(index===0){const arrow=document.createElement('span');arrow.className='gradient-transition';const icon=document.createElement('img');icon.src='assets/gradient-transition.png';icon.alt='→';arrow.append(icon);$('#gradient-summary').append(arrow);}});}
   preview.style.setProperty('--preview-alpha',empty||draft.gradient?1:draft.alpha/100);
   preview.style.setProperty('--preview-blur',((draft.blur||0)/2)+'px');
   styleTexture($('#preview-texture'),draft);
@@ -335,7 +344,7 @@ function renderPickerHistory(){
   for(const value of entries)$('#picker-history-colors').append(savedSwatch(value));
 }
 function setScreen(screen){
-  hideTooltip();$('#mine-menu').hidden=true;activeScreen=screen;
+  hideTooltip();$('#mine-menu').hidden=true;activeScreen=screen;updatePreviewTooltip();
   $('#palette-screen').hidden=screen!=='palette';
   $('#picker-screen').hidden=screen!=='picker';
   $('#texture-screen').hidden=screen!=='texture';
@@ -387,7 +396,7 @@ for(const selector of ['#hue-picker','#opacity-picker'])$(selector).onkeydown=ev
 };
 $('#open-picker').onclick=()=>{gradientPicker=false;delete draft.gradient;update();setScreen('picker');};
 $('#picker-back').onclick=()=>{setScreen(gradientPicker?'gradient-editor':'palette');update();};
-$('#preview').onclick=()=>{if(activeScreen==='gradient-editor')return;if(activeScreen==='texture'){openTextureBaseColorDialog();return;}if(activeScreen==='gradient'){openGradientBaseColorDialog();return;}if(draft.gradient){if(activeScreen==='palette'){gradientPicker=false;setScreen('gradient');update();}else openGradientBaseColorDialog();}else{gradientPicker=false;setScreen('picker');}};
+$('#preview').onclick=()=>{if(activeScreen==='gradient-editor')return;if(activeScreen==='texture'){openTextureBaseColorDialog();return;}if(activeScreen==='gradient'){openGradientBaseColorDialog();return;}if(draft.gradient){openGradientBaseColorDialog();}else{gradientPicker=false;setScreen('picker');}};
 const textureNames=['Без текстуры','Треугольники','Волны','Рельеф','Штрихи','Точки','Соты','Сетка'];
 function textureInk(color){
   if(!color)return '#000000';
@@ -500,10 +509,11 @@ function renderGradientHistory(){
   $('#gradient-editor-history').hidden=entries.length===0;
   $('#gradient-editor-history-colors').replaceChildren(...entries.map(savedSwatch));
 }
+function isGradientEditorReversed(g){return g.type==='linear'&&[180,270].includes(((g.angle%360)+360)%360);}
 function renderGradientEditor(){
   if(!draft.gradient)return;
   renderGradientHistory();
-  const g=draft.gradient;
+  const g=draft.gradient,reversed=isGradientEditorReversed(g);
   $('#gradient-type').firstChild.textContent=g.type==='linear'?'Линейный':'Радиальный';
   document.querySelectorAll('#gradient-type-menu button').forEach(button=>{
     const selected=button.dataset.type===g.type;
@@ -515,15 +525,15 @@ function renderGradientEditor(){
   });
   $('#gradient-angle-field').hidden=g.type!=='linear';$('#gradient-rotate').hidden=g.type!=='linear';
   $('#gradient-angle').value=Math.round(g.angle)%360;
-  $('.gradient-track-fill').style.background=`${gradientCSS({...draft,gradient:{...g,type:'linear',angle:90}})},url('assets/checkerboard.png') left top/10px 10px,#fff`;
+  $('.gradient-track-fill').style.background=`${gradientCSS({...draft,gradient:{...g,type:'linear',angle:reversed?270:90}})},url('assets/checkerboard.png') left top/10px 10px,#fff`;
   document.querySelectorAll('.gradient-stop').forEach((button,index)=>{
-    const position=index===0?g.start:g.end;
+    const sourcePosition=index===0?g.start:g.end,position=reversed?100-sourcePosition:sourcePosition;
     button.style.left=`calc(${position}% - ${position/100*28}px)`;
     styleGradientColorCircle(button,g.colors[index],g.alphas[index]);
     button.classList.toggle('active',gradientStop===index);
     button.setAttribute('aria-valuenow',String(position));
   });
-  const position=gradientStop===0?g.start:g.end;
+  const sourcePosition=gradientStop===0?g.start:g.end,position=reversed?100-sourcePosition:sourcePosition;
   $('#gradient-active-pointer').style.left=`calc(${position}% + ${10-position*.28}px)`;
   const rows=$('#gradient-rows');
   // Keep inputs mounted while typing; update values only when they are not focused.
@@ -548,6 +558,7 @@ function renderGradientEditor(){
     }
   }
   [...rows.children].forEach((row,index)=>{
+    row.style.order=reversed?1-index:index;
     row.classList.toggle('active',gradientStop===index);
     styleGradientColorCircle(row.querySelector('.swatch'),g.colors[index],g.alphas[index]);
     const hex=row.querySelector('.gradient-hex'),alpha=row.querySelector('.gradient-alpha');
@@ -579,6 +590,7 @@ document.querySelectorAll('.gradient-stop').forEach((button,index)=>{
   const move=event=>{
     const rect=$('#gradient-track').getBoundingClientRect(),g=draft.gradient;
     let position=Math.max(0,Math.min(100,(event.clientX-rect.left-14)/(rect.width-28)*100));
+    if(isGradientEditorReversed(g))position=100-position;
     position=Math.round(index===0?Math.min(position,g.end):Math.max(position,g.start));
     patchGradient(index===0?{start:position}:{end:position});
   };
@@ -587,7 +599,7 @@ document.querySelectorAll('.gradient-stop').forEach((button,index)=>{
   button.onpointerup=()=>{if(pointer!==null&&!dragged)openGradientColorDialog(index,button);pointer=null;};
   button.onpointercancel=()=>{pointer=null;};
   button.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openGradientColorDialog(index,button);}});
-  button.onkeydown=event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();gradientStop=index;const g=draft.gradient,current=index===0?g.start:g.end,step=event.shiftKey?10:1;let position=event.key==='Home'?0:event.key==='End'?100:current+(event.key==='ArrowLeft'?-step:step);position=Math.max(index===0?0:g.start,Math.min(index===0?g.end:100,position));patchGradient(index===0?{start:position}:{end:position});};
+  button.onkeydown=event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();gradientStop=index;const g=draft.gradient,current=index===0?g.start:g.end,step=event.shiftKey?10:1;let position=event.key==='Home'?0:event.key==='End'?100:current+(event.key==='ArrowLeft'?-step:step)*(isGradientEditorReversed(g)?-1:1);position=Math.max(index===0?0:g.start,Math.min(index===0?g.end:100,position));patchGradient(index===0?{start:position}:{end:position});};
 });
 renderApplied();update();
 

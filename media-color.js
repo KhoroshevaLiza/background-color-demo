@@ -4,7 +4,7 @@ const colorDialogHistoryPinned=new Set();
 // One value editor shared by image styles, gradient stops and future color fields.
 const isPlainColor=value=>!!value.color&&!value.gradient&&!value.texture&&!Number(value.blur||0)&&value.mode!=='media';
 const mediaColorDialog=document.createElement('section');mediaColorDialog.id='media-color-dialog';mediaColorDialog.className='dialog';mediaColorDialog.hidden=true;mediaColorDialog.setAttribute('role','dialog');mediaColorDialog.setAttribute('aria-label','Цвет градиента картинки');
-mediaColorDialog.innerHTML=`<header><span class="title">Цвет</span><div class="commands"><button class="icon" aria-label="Пипетка" disabled><img src="assets/eyedropper.svg" alt=""></button><button id="media-color-reset" class="icon" aria-label="Сбросить цвет"><span class="media-glyph large">&#xE629;</span></button><button id="media-color-apply" class="icon success" aria-label="Применить цвет"><img src="assets/save.svg" alt=""></button></div><button id="media-color-close" class="close" aria-label="Отменить выбор цвета"><img src="assets/close.svg" alt=""></button></header><div class="content"><div class="value-card"><div id="media-color-preview" class="preview"><span class="preview-fill"></span></div><button id="media-color-pin" class="pin" aria-label="Добавить в Мои цвета"><img src="assets/pin.svg" alt=""></button><div class="fields"><span class="format">HEX<img src="assets/arrow.svg" alt=""></span><span class="hex-field"><span>#</span><input id="media-color-hex" aria-label="HEX цвета градиента" maxlength="6" placeholder="FFFFFF"></span><label><input id="media-color-alpha" type="number" min="0" max="100" aria-label="Непрозрачность цвета градиента">%</label></div></div><div id="media-color-palette-card" class="palette-card"><div id="media-color-palette" class="palette"></div><footer><button id="media-color-other">Другой цвет</button></footer></div></div><section id="media-color-picker" class="picker-card" hidden><div class="picker-heading"><button id="media-color-back" class="back-round" aria-label="Вернуться к палитре"><img src="assets/picker-back.svg" alt=""></button><span>Другой цвет</span></div><div class="picker-controls"><div id="media-color-sv" class="sv-picker" tabindex="0" role="slider" aria-label="Насыщенность и яркость"><span class="sv-thumb"></span></div><div id="media-color-hue" class="picker-rail" tabindex="0" role="slider" aria-label="Оттенок"><div class="hue-track"></div><span class="rail-thumb"></span></div><div id="media-color-opacity" class="picker-rail" tabindex="0" role="slider" aria-label="Непрозрачность"><div class="opacity-track"></div><span class="rail-thumb"></span></div></div></section>`;
+mediaColorDialog.innerHTML=`<header><span class="title">Цвет</span><div class="commands"><button class="icon" aria-label="Пипетка" disabled><img src="assets/eyedropper.svg" alt=""></button><button id="media-color-reset" class="icon" aria-label="Сбросить цвет"><span class="media-glyph large">&#xE629;</span></button><button id="media-color-apply" class="icon success" aria-label="Применить цвет"><img src="assets/save.svg" alt=""></button></div><button id="media-color-close" class="close" aria-label="Отменить выбор цвета"><img src="assets/close.svg" alt=""></button></header><div class="content"><div class="value-card"><div id="media-color-preview" class="preview"><span class="preview-fill"></span></div><button id="media-color-pin" class="pin" aria-label="Закрепить в Моих цветах"><img src="assets/pin.svg" alt=""></button><div class="fields"><span class="format">HEX<img src="assets/arrow.svg" alt=""></span><span class="hex-field"><span>#</span><input id="media-color-hex" aria-label="HEX цвета градиента" maxlength="6" placeholder="FFFFFF"></span><label><input id="media-color-alpha" type="number" min="0" max="100" aria-label="Непрозрачность цвета градиента">%</label></div></div><div id="media-color-palette-card" class="palette-card"><div id="media-color-palette" class="palette"></div><footer><button id="media-color-other">Другой цвет</button></footer></div></div><section id="media-color-picker" class="picker-card" hidden><div class="picker-heading"><button id="media-color-back" class="back-round" aria-label="Вернуться к палитре"><img src="assets/picker-back.svg" alt=""></button><span>Другой цвет</span></div><div class="picker-controls"><div id="media-color-sv" class="sv-picker" tabindex="0" role="slider" aria-label="Насыщенность и яркость"><span class="sv-thumb"></span></div><div id="media-color-hue" class="picker-rail" tabindex="0" role="slider" aria-label="Оттенок"><div class="hue-track"></div><span class="rail-thumb"></span></div><div id="media-color-opacity" class="picker-rail" tabindex="0" role="slider" aria-label="Непрозрачность"><div class="opacity-track"></div><span class="rail-thumb"></span></div></div></section>`;
 $('#dialog').append(mediaColorDialog);
 mediaColorDialog.setAttribute('aria-label','Цвет');
 $('#media-color-hex').setAttribute('aria-label','HEX выбранного цвета');
@@ -86,7 +86,13 @@ function selectDialogColor(value){mediaColorValue={color:value.color,alpha:value
 function retainColorDialogHistory(value){
   if(!mediaColorDialog.hidden&&!$('#media-color-picker').hidden&&!colorDialogOptions?.hideCollections&&isPlainColor(value)&&getHistoryColors().some(item=>colorKey(item)===colorKey(value)))colorDialogHistoryPinned.add(colorKey(value));
 }
+function updateColorPreviewTooltip(){
+  const preview=$('#media-color-preview');
+  if($('#media-color-picker').hidden)preview.title='Изменить цвет';
+  else preview.removeAttribute('title');
+}
 function renderColorCollections(){
+  updateColorPreviewTooltip();
   if(mediaColorDialog.hidden)return;
   const values=getMyDisplayColors().filter(isPlainColor),list=$('#color-dialog-mine-colors');colorMine.hidden=values.length===0;
   renderMyCircles(list,values,selectDialogColor);
@@ -98,13 +104,14 @@ function renderColorCollections(){
   positionColorDialog();
 }
 function renderMediaColor(syncHSV=true){
+  updateColorPreviewTooltip();
   if(!mediaColorValue)return;
   if(syncHSV)mediaColorHSV=hexToHSV(mediaColorValue.color||'#FFFFFF');
   $('#media-color-hex').value=mediaColorValue.color?.slice(1)||'';$('#media-color-alpha').value=mediaColorValue.alpha;
   $('#media-color-preview').classList.toggle('no-color',mediaColorValue.color===null);
   $('#media-color-preview').style.setProperty('--preview-color',mediaColorValue.color||'#fff');$('#media-color-preview').style.setProperty('--preview-alpha',mediaColorValue.alpha/100);
   $('#media-color-pin').hidden=!!colorDialogOptions?.pickerOnly||mediaColorValue.color===null;
-  const pinned=isSaved(mediaColorValue),pin=$('#media-color-pin'),action=pinned?'Удалить из Моих цветов':'Добавить в Мои цвета';pin.setAttribute('aria-pressed',String(pinned));pin.setAttribute('aria-label',action);pin.title=action;pin.querySelector('img').src=pinned?'assets/unpin.svg':'assets/pin.svg';
+  const pinned=isSaved(mediaColorValue),pin=$('#media-color-pin'),action=pinned?'Открепить в Моих цветах':'Добавить в Мои цвета';pin.setAttribute('aria-pressed',String(pinned));pin.setAttribute('aria-label',action);pin.title=action;pin.querySelector('img').src=pinned?'assets/unpin.svg':'assets/pin.svg';
   $('#media-color-reset').disabled=colorKey(mediaColorValue)===colorKey(mediaColorSnapshot);
   const hsv=mediaColorHSV;
   $('#media-color-sv').style.setProperty('--hue-color',`hsl(${hsv.h} 100% 50%)`);$('#media-color-sv .sv-thumb').style.left=hsv.s*100+'%';$('#media-color-sv .sv-thumb').style.top=(1-hsv.v)*100+'%';$('#media-color-sv .sv-thumb').style.borderColor=hsv.v>.6?'#222':'#fff';
@@ -124,7 +131,7 @@ $('#media-color-pin').onclick=()=>{toggleSaved({...mediaColorValue});renderMedia
 $('#media-color-hex').onchange=event=>{const v=event.target.value.replace(/[^a-f0-9]/gi,'');if(v)mediaColorValue.color='#'+v.repeat(6).slice(0,6).toUpperCase();renderMediaColor();};
 $('#media-color-alpha').oninput=event=>{mediaColorValue.alpha=Math.round(Math.max(0,Math.min(100,Number(event.target.value)||0)));renderMediaColor(false);};
 $('#media-color-other').onclick=$('#media-color-preview').onclick=()=>{$('#mine-menu').hidden=true;$('#media-color-palette-card').hidden=true;$('#media-color-picker').hidden=false;renderColorCollections();};
-$('#media-color-back').onclick=()=>{$('#media-color-palette-card').hidden=false;$('#media-color-picker').hidden=true;positionColorDialog();};
+$('#media-color-back').onclick=()=>{$('#media-color-palette-card').hidden=false;$('#media-color-picker').hidden=true;updateColorPreviewTooltip();positionColorDialog();};
 function changeMediaColorHSV(){mediaColorValue.color=hsvToHex(mediaColorHSV);renderMediaColor(false);}
 for(const kind of ['sv','hue','opacity']){
   const element=$('#media-color-'+kind);let pointer=null;

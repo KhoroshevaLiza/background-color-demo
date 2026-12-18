@@ -187,6 +187,7 @@ footer{height:49px}
 #gradient-summary{display:flex;align-items:center;justify-content:flex-end;gap:2px;margin-left:auto;white-space:nowrap;font-size:14px;line-height:24px}
 #gradient-summary::before{content:'#';color:#656c87}
 #gradient-summary>span{color:#8991a9}
+#gradient-summary>.gradient-summary-color{color:#000;cursor:default}
 .gradient-transition{display:flex;align-items:center;justify-content:center;padding:0 2px;flex:none}
 .gradient-transition img{display:block}
 #tooltip-value{display:flex;align-items:center}
