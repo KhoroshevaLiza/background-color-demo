@@ -492,7 +492,7 @@ function renderGradients(){
   variants.forEach((variant,index)=>{
     const reversed=variant.type==='radial',colors=reversed?[...base.colors].reverse():[...base.colors],alphas=reversed?[...base.alphas].reverse():[...base.alphas];
     const value={...draft,color:colors[0],alpha:alphas[0],gradient:{...base,start:0,end:100,...variant,shape:reversed?'circle':undefined,colors,alphas,presetReversed:reversed}};
-    const button=document.createElement('button');button.className='texture-option';button.style.background=gradientCSS(value,true);button.setAttribute('aria-label',`Градиент ${index+1}`);
+    const button=document.createElement('button');button.className='texture-option';button.style.background=gradientCSS(value,true);button.setAttribute('aria-label',`Градиент ${index+1}`);button.setAttribute('aria-pressed',String(!!draft.gradient&&gradientCSS(value,true)===gradientCSS(draft,true)));
     button.onclick=()=>{draft=structuredClone(value);setScreen('palette');update();};
     const row=document.createElement('div');row.className='gradient-preset-row';
     const arrow=document.createElement('button');arrow.className='custom-gradient-arrow';arrow.classList.toggle('on-dark-gradient',gradientNeedsLightArrow(value));arrow.setAttribute('aria-label',`Настроить градиент ${index+1}`);
