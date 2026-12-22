@@ -52,10 +52,10 @@ function openGradientColorDialog(index,anchor){
 }
 function openTextureBaseColorDialog(){
  if(draft.gradient){openGradientBaseColorDialog();return;}
- openColorDialog({value:{color:draft.color,alpha:draft.alpha},anchor:$('#preview'),beside:true,alignPreview:true,onConfirm:value=>{draft.color=value.color;draft.alpha=value.alpha;update();}});
+ openColorDialog({value:{color:draft.color,alpha:draft.alpha},anchor:$('#preview'),overlayPreview:true,onConfirm:value=>{draft.color=value.color;draft.alpha=value.alpha;update();}});
 }
 function openGradientBaseColorDialog(){
- if(!draft.gradient){openColorDialog({value:{color:draft.color,alpha:draft.alpha},anchor:$('#preview'),beside:true,alignPreview:true,onConfirm:value=>{draft.color=value.color;draft.alpha=value.alpha;update();}});return;}
+ if(!draft.gradient){openColorDialog({value:{color:draft.color,alpha:draft.alpha},anchor:$('#preview'),overlayPreview:true,onConfirm:value=>{draft.color=value.color;draft.alpha=value.alpha;update();}});return;}
 
  const index=draft.gradient.presetReversed?1:0;
  openColorDialog({value:{color:draft.gradient.colors[index],alpha:draft.gradient.alphas[index]},anchor:$('#preview'),title:'Начальный цвет',overlayPreview:true,skipHistory:true,onConfirm:value=>{const previous=draft.gradient;draft.color=value.color;draft.alpha=value.alpha;const generated=defaultGradient();draft.gradient={...previous,colors:previous.presetReversed?[...generated.colors].reverse():generated.colors,alphas:previous.presetReversed?[...generated.alphas].reverse():generated.alphas};draft.color=draft.gradient.colors[0];draft.alpha=draft.gradient.alphas[0];update();}});

@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s);
 const colors=[null,'#999999','#E0564C','#E59545','#E5CB45','#009918','#29B5CF','#326194','#4C3294','#943288','#943253','#EDEDED','#FFE5E3','#FFF1E3','#FFFBE3','#E3FFE8','#E3FAFF','#E3F1FF','#EAE3FF','#FFE3FA','#FFE3EC'];
 const photoOnlyColors=[null,'#CCCCCC','#FF7067','#FFB266','#FFE566','#99BF9F','#70C0CF','#618BB8','#8B77C0','#BF82B8'];
 let applied={color:'#FFFBE3',alpha:100},draft={...applied},snapshot={...applied};
-let gradientStop=1,gradientPicker=false,gradientColorVariant='row';
+let gradientStop=1,gradientPicker=false,gradientColorVariant='row',baseColorPickerReturnScreen='palette';
 let activeScreen='palette',pickerHSV={h:51,s:0,v:1};
 const savedColors=[];
 const historyColors=[];
@@ -396,9 +396,9 @@ for(const selector of ['#hue-picker','#opacity-picker'])$(selector).onkeydown=ev
     setEditingColor(editingColor().color,event.key==='Home'?100:event.key==='End'?0:Math.max(0,Math.min(100,editingColor().alpha+(up?step:-step))));$('#alpha').value=editingColor().alpha;updatePreview();
   }
 };
-function openBaseColorPicker(){gradientPicker=false;if(gradientColorVariant!=='row')delete draft.gradient;setScreen('picker');update();}
+function openBaseColorPicker(){baseColorPickerReturnScreen=['gradient','texture'].includes(activeScreen)?activeScreen:'palette';gradientPicker=false;if(gradientColorVariant!=='row')delete draft.gradient;setScreen('picker');update();}
 $('#open-picker').onclick=openBaseColorPicker;
-$('#picker-back').onclick=()=>{setScreen(gradientPicker?'gradient-editor':'palette');update();};
+$('#picker-back').onclick=()=>{setScreen(gradientPicker?'gradient-editor':baseColorPickerReturnScreen);baseColorPickerReturnScreen='palette';update();};
 $('#preview').onclick=()=>{if(activeScreen==='gradient-editor')return;if(gradientColorVariant==='row'){if(activeScreen!=='picker')openBaseColorPicker();return;}if(activeScreen==='texture'){openTextureBaseColorDialog();return;}if(activeScreen==='gradient'){openGradientBaseColorDialog();return;}if(draft.gradient){openGradientBaseColorDialog();}else{gradientPicker=false;setScreen('picker');}};
 const textureNames=['Без текстуры','Треугольники','Волны','Рельеф','Штрихи','Точки','Соты','Сетка'];
 function textureInk(color){
@@ -413,11 +413,19 @@ function styleTexture(element,value){
   element.style.setProperty('--texture-ink',textureInk(value.color));
   element.style.filter=element===$('#preview-texture')?'none':`blur(${(value.blur||0)/2}px)`;
 }
+function emptyDecorationTextColor(value){
+  const luminance=channels=>channels.map(c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;}).reduce((sum,c,i)=>sum+c*[.2126,.7152,.0722][i],0);
+  const g=value.gradient,colors=g?g.colors:[value.color||'#FFFFFF'];
+  const channels=[0,1,2].map(channel=>colors.reduce((sum,color,index)=>{const alpha=g?g.alphas[index]/100:1;return sum+parseInt(color.slice(1+channel*2,3+channel*2),16)*alpha+245*(1-alpha);},0)/colors.length);
+  const background=luminance(channels),contrast=color=>{const foreground=luminance(color);return (Math.max(background,foreground)+.05)/(Math.min(background,foreground)+.05);};
+  const black=channels.map(c=>c*.5),white=channels.map(c=>c*.5+127.5);
+  return contrast(black)>=contrast(white)?'rgba(0,0,0,.5)':'rgba(255,255,255,.5)';
+}
 function renderTextures(){
   $('#texture-options').replaceChildren();
   textureNames.forEach((name,index)=>{
     const option=document.createElement('button');option.className='texture-option';option.style.background=draft.gradient?`${gradientCSS(draft)},url('assets/checkerboard.png') left top/10px 10px,#fff`:draft.color||'#fff';
-    if(index===0&&gradientColorVariant==='row'){const caption=document.createElement('span');caption.className='empty-decoration-caption';caption.textContent='не выбрано';option.append(caption);}
+    if(index===0&&gradientColorVariant==='row'){const caption=document.createElement('span');caption.className='empty-decoration-caption';caption.textContent='не выбрано';caption.style.color=emptyDecorationTextColor(draft);option.append(caption);}
     option.setAttribute('aria-label',name);option.setAttribute('aria-pressed',String((draft.texture||0)===index));
     const pattern=document.createElement('span');pattern.className='texture-overlay';styleTexture(pattern,{...draft,texture:index,blur:0});option.append(pattern);
     option.onclick=()=>{draft.texture=index;setScreen('palette');update();};const row=document.createElement('div');row.className='preset-choice-row';row.append(option);$('#texture-options').append(row);
@@ -501,13 +509,15 @@ function renderGradients(){
   const variants=[{type:'linear',angle:180},{type:'linear',angle:270},{type:'linear',angle:0},{type:'linear',angle:90},{type:'radial',radius:50,end:50.481},{type:'radial',radius:78.125}];
   const options=$('#gradient-options');options.replaceChildren();
   if(gradientColorVariant==='row'){
-    const plain=document.createElement('button');plain.className='texture-option';plain.style.background=draft.color||'#fff';plain.setAttribute('aria-label','Без градиента');const caption=document.createElement('span');caption.className='empty-decoration-caption';caption.textContent='не выбрано';plain.append(caption);plain.setAttribute('aria-pressed',String(!draft.gradient));
+    const plain=document.createElement('button');plain.className='texture-option';plain.style.background=draft.color||'#fff';plain.setAttribute('aria-label','Без градиента');const caption=document.createElement('span');caption.className='empty-decoration-caption';caption.textContent='не выбрано';caption.style.color=emptyDecorationTextColor({color:draft.color});plain.append(caption);plain.setAttribute('aria-pressed',String(!draft.gradient));
+    const pattern=document.createElement('span');pattern.className='texture-overlay';styleTexture(pattern,{...draft,gradient:null,blur:0});plain.prepend(pattern);
     plain.onclick=()=>{delete draft.gradient;setScreen('palette');update();};const row=document.createElement('div');row.className='preset-choice-row';row.append(plain);options.append(row);
   }
   variants.forEach((variant,index)=>{
     const reversed=variant.type==='radial',colors=reversed?[...base.colors].reverse():[...base.colors],alphas=reversed?[...base.alphas].reverse():[...base.alphas];
     const value={...draft,color:colors[0],alpha:alphas[0],gradient:{...base,start:0,end:100,...variant,shape:reversed?'circle':undefined,colors,alphas,presetReversed:reversed}};
     const button=document.createElement('button');button.className='texture-option';button.style.background=`${gradientCSS(value)},url('assets/checkerboard.png') left top/10px 10px,#fff`;button.setAttribute('aria-label',`Градиент ${index+1}`);button.setAttribute('aria-pressed',String(!!draft.gradient&&gradientCSS(value)===gradientCSS(draft)));
+    const pattern=document.createElement('span');pattern.className='texture-overlay';styleTexture(pattern,{...value,blur:0});button.append(pattern);
     button.onclick=()=>{draft=structuredClone(value);setScreen('palette');update();};
     const row=document.createElement('div');row.className='gradient-preset-row preset-choice-row';
     const arrow=document.createElement('button');arrow.className='custom-gradient-arrow';arrow.classList.toggle('on-dark-gradient',gradientNeedsLightArrow(value));arrow.setAttribute('aria-label',`Настроить градиент ${index+1}`);
