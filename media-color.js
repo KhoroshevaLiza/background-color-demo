@@ -58,10 +58,16 @@ function openGradientBaseColorDialog(){
  if(!draft.gradient){openColorDialog({value:{color:draft.color,alpha:draft.alpha},anchor:$('#preview'),beside:true,alignPreview:true,onConfirm:value=>{draft.color=value.color;draft.alpha=value.alpha;update();}});return;}
 
  const index=draft.gradient.presetReversed?1:0;
- openColorDialog({value:{color:draft.gradient.colors[index],alpha:draft.gradient.alphas[index]},anchor:$('#preview'),beside:true,alignPreview:true,onConfirm:value=>{const previous=draft.gradient;draft.color=value.color;draft.alpha=value.alpha;const generated=defaultGradient();draft.gradient={...previous,colors:previous.presetReversed?[...generated.colors].reverse():generated.colors,alphas:previous.presetReversed?[...generated.alphas].reverse():generated.alphas};draft.color=draft.gradient.colors[0];draft.alpha=draft.gradient.alphas[0];update();}});
+ openColorDialog({value:{color:draft.gradient.colors[index],alpha:draft.gradient.alphas[index]},anchor:$('#preview'),title:'Начальный цвет',overlayPreview:true,skipHistory:true,onConfirm:value=>{const previous=draft.gradient;draft.color=value.color;draft.alpha=value.alpha;const generated=defaultGradient();draft.gradient={...previous,colors:previous.presetReversed?[...generated.colors].reverse():generated.colors,alphas:previous.presetReversed?[...generated.alphas].reverse():generated.alphas};draft.color=draft.gradient.colors[0];draft.alpha=draft.gradient.alphas[0];update();}});
 }
 function positionColorDialog(){
   if(!colorDialogOptions||mediaColorDialog.hidden)return;
+  if(colorDialogOptions.overlayPreview){
+    const anchor=colorDialogOptions.anchor.getBoundingClientRect(),preview=$('#media-color-preview').getBoundingClientRect();
+    mediaColorDialog.style.left=(mediaColorDialog.offsetLeft+anchor.left+anchor.width/2-preview.left-preview.width/2)+'px';
+    mediaColorDialog.style.top=(mediaColorDialog.offsetTop+anchor.top+anchor.height/2-preview.top-preview.height/2)+'px';
+    mediaColorDialog.style.right='auto';return;
+  }
   if(colorDialogOptions.beside){
     let parent=$('#dialog').getBoundingClientRect();const width=mediaColorDialog.offsetWidth,height=mediaColorDialog.offsetHeight;
     if(colorDialogOptions.alignPreview&&parent.left-width-8<8&&parent.width+width+24<=window.innerWidth){const dialog=$('#dialog'),delta=width+16-parent.left;dialog.style.left=(dialog.offsetLeft+delta)+'px';dialog.style.right='auto';parent=dialog.getBoundingClientRect();}
@@ -122,8 +128,8 @@ function renderMediaColor(syncHSV=true){
 }
 function saveMediaColor({fromPalette=false}={}){
   if(!colorDialogOptions)return;
-  const value={...mediaColorValue},confirm=colorDialogOptions.onConfirm;
-  if(!fromPalette)remember(value);closeColorDialog();confirm(value);renderSaved();
+  const value={...mediaColorValue},confirm=colorDialogOptions.onConfirm,skipHistory=colorDialogOptions.skipHistory;
+  if(!fromPalette&&!skipHistory)remember(value);closeColorDialog();confirm(value);renderSaved();
 }
 $('#media-color-apply').onclick=saveMediaColor;
 $('#media-color-close').onclick=closeColorDialog;

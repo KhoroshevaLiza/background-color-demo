@@ -53,3 +53,6 @@ a.system-link{cursor:pointer}
 .system-contact-details{flex:1}
 
 .system-radio-caption{padding-left:20px;font-size:12px;line-height:20px;color:#999;margin-bottom:2px}
+
+.system-gradient-variants .system-caption{padding-top:0}
+.system-gradient-variants .system-mode{margin-bottom:0}

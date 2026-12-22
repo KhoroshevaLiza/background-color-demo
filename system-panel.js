@@ -38,6 +38,10 @@ systemPanel.innerHTML=`
    <button class="system-radio" role="radio" data-system-state="video" aria-checked="false">Настройка видео</button>
   </div>
  </div>
+ <div class="system-box system-gradient-variants" data-system-section="background">
+  <div class="system-caption">Варианты выбора начального<br>цвета градиента</div>
+  <div class="system-mode" role="group" aria-label="Варианты выбора начального цвета градиента"><button data-gradient-color-variant="window" aria-pressed="false">окно рядом</button><button data-gradient-color-variant="row" aria-pressed="true">строка</button></div>
+ </div>
  <div class="system-box system-color-options" data-system-section="color" aria-label="Настройки цвета" hidden>
   <h2 class="system-heading">Произвольный цвет<br>с выбором из готовых</h2>
   <div class="system-white"><button class="system-radio" role="radio" data-color-state="first" aria-checked="true">Первый вход</button><button class="system-radio" role="radio" data-color-state="typical" aria-checked="false">Типовое</button></div>
@@ -56,14 +60,14 @@ const fixtureGradient=(first,second,extra={})=>fixtureColor(first,{gradient:{typ
 // Values and order from the typical/maximum frames in Figma.
 const systemSavedFixtures=[
  fixtureColor('#FFFBE3'),fixtureGradient('#47B4CD','#47B4CD',{angle:123.69006843,start:35.647,end:83.824,alphas:[15,100]}),fixtureColor('#FFF8EB',{texture:3,swatchTextureSize:'193.5px 28px'}),fixtureColor('#03A2FE'),
- fixtureColor('#E59545'),fixtureColor('#D8B575'),fixtureColor('#F9F4EF'),fixtureColor('#47382F'),fixtureColor('#EDEAFA'),fixtureColor('#B3A5FB'),fixtureColor('#512EBB'),
+ fixtureColor('#E59545'),fixtureColor('#D8B575'),fixtureColor('#47382F'),fixtureColor('#EDEAFA'),fixtureColor('#B3A5FB'),fixtureColor('#512EBB'),
  fixtureGradient('#47382F','#F9F4EF',{angle:123.69006843,start:35.647,end:83.824}),fixtureGradient('#66BACC','#FF00C7',{angle:180,start:40.104}),fixtureGradient('#B8C5C5','#AF04FF',{angle:180,alphas:[100,0]}),
- fixtureColor('#74675F'),fixtureColor('#000000',{alpha:50}),fixtureColor('#E0C491'),fixtureColor('#FD9A71'),fixtureColor('#FFFFFF')
+ fixtureColor('#74675F'),fixtureColor('#000000',{alpha:50}),fixtureColor('#E0C491'),fixtureColor('#FD9A71')
 ];
 const systemGreenGradient=fixtureGradient('#4DD66B','#00639C',{angle:52.43140938,start:37.169,end:61.936});
 const systemWarmGradient=fixtureGradient('#CC3D00','#FACB5A',{type:'radial',radius:48.24});
 const systemHistoryFixtures=[
- fixtureColor('#FFFFFF'),fixtureColor('#D8B575'),fixtureColor('#47382F'),systemGreenGradient,fixtureColor('#F9F4EF'),fixtureColor('#EEEBFF',{texture:6,swatchTextureSize:'193.5px 28px'}),systemWarmGradient
+ fixtureColor('#D8B575'),fixtureColor('#47382F'),systemGreenGradient,fixtureColor('#EEEBFF',{texture:6,swatchTextureSize:'193.5px 28px'}),systemWarmGradient
 ];
 const systemMaximumHistoryFixtures=[
  systemGreenGradient,fixtureColor('#5191DC'),fixtureColor('#BBD3F6'),fixtureColor('#FF1756',{alpha:55}),fixtureColor('#EEEBFF',{texture:6,swatchTextureSize:'193.5px 28px'}),systemWarmGradient,
@@ -138,4 +142,11 @@ systemPanel.querySelectorAll('.system-appearance .system-mode').forEach(group=>{
  group.querySelectorAll('button').forEach(button=>button.onclick=()=>{
   group.querySelectorAll('button').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
  });
+});
+
+systemPanel.querySelectorAll('[data-gradient-color-variant]').forEach(button=>button.onclick=()=>{
+ gradientColorVariant=button.dataset.gradientColorVariant;
+ systemPanel.querySelectorAll('[data-gradient-color-variant]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+ if(typeof mediaColorDialog!=='undefined')mediaColorDialog.hidden=true;
+ update();
 });

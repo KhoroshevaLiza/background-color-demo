@@ -19,7 +19,7 @@ button.onclick=async()=>{
 };
 }
 bindScreenEyedropper($('#dialog > header .icon[aria-label="Пипетка"]'),color=>{
-  if(draft.gradient)changeGradientStop(gradientStop,{color});else setEditingColor(color,editingColor().alpha);
+  if(draft.gradient){const index=draft.gradient.presetReversed?1:0;recalculateGradientBase(color,draft.gradient.alphas[index]);}else setEditingColor(color,editingColor().alpha);
   update();
 });
 bindScreenEyedropper($('#media-color-dialog .icon[aria-label="Пипетка"]'),color=>{mediaColorValue.color=color;renderMediaColor();});
