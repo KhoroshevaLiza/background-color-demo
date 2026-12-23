@@ -5,7 +5,7 @@
 <title>Выбор фона и цвета - демо</title>
 <link rel="preload" href="assets/media-icons.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/media-icons24.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=291ca37922f4">
+<link rel="stylesheet" href="style.css?v=19e6b610cecc">
 <link rel="stylesheet" href="photo-only.css?v=5e7ee9eaa9d3">
 <link rel="stylesheet" href="textures.css?v=e2934a18ea91">
 <link rel="stylesheet" href="media.css?v=ec91bc3adb60">
@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="navigation.css?v=0a353ef9fa62">
 <link rel="stylesheet" href="background-appearance.css?v=58ae84b96e3a">
 <link rel="stylesheet" href="implementation-mode.css?v=44bb60d9face">
-<link rel="stylesheet" href="background-functionality.css?v=4409db3e3f22">
+<link rel="stylesheet" href="background-functionality.css?v=cbe55d9ebd8c">
 <link rel="stylesheet" href="section-resize.css?v=e6f550e786b6">
 <style>[data-demo-initializing] #dialog,[data-demo-initializing] .system-panel{visibility:hidden}</style>
 <section class="demo-heading" aria-label="Описание демо">
@@ -56,6 +56,10 @@
   </div>
   <div id="picker-history" class="picker-history" hidden><div class="color-group-title">Ранее использовались</div><div id="picker-history-colors" class="palette"></div></div>
 </section>
+<section id="initial-color-screen" hidden aria-label="Начальный цвет">
+ <div class="initial-color-card"><div class="picker-heading"><button id="initial-color-back" class="back-round" aria-label="Вернуться на предыдущий шаг"><img src="assets/picker-back.svg" alt=""></button><span>Начальный цвет</span></div><div id="initial-color-palette" class="palette"></div></div>
+ <footer class="initial-color-footer"><button id="initial-color-other">Другой цвет</button></footer>
+</section>
 <section id="texture-screen" class="texture-card" hidden aria-label="Текстура"><div class="picker-heading"><button id="texture-back" aria-label="Вернуться к палитре"><img src="assets/picker-back.svg" alt=""></button><span>Текстура</span></div><div id="texture-options"></div></section>
 <section id="gradient-screen" class="texture-card" hidden aria-label="Градиент">
   <div class="picker-heading"><button id="gradient-back" class="back-round" aria-label="Вернуться к палитре"><img src="assets/picker-back.svg" alt=""></button><button id="gradient-back-label" class="back-heading-label">Градиент</button></div>
@@ -79,7 +83,7 @@
 <section id="media-crop-screen" hidden role="dialog" aria-label="Кадрирование"><img id="crop-photo" src="assets/photo.png" alt="Фото для кадрирования"><div class="crop-frame"><i></i><i></i><i></i><i></i></div><img class="crop-tools" src="assets/crop-tools.png" alt=""><img class="crop-zoom" src="assets/crop-zoom.png" alt=""><button id="crop-apply" class="success" aria-label="Сохранить кадрирование"><img src="assets/save.svg" alt=""></button><button id="crop-cancel" aria-label="Отменить кадрирование"><img src="assets/crop-close.png" alt=""></button></section>
 </main>
 <div id="color-tooltip" class="color-tooltip" role="tooltip" hidden><span id="tooltip-value"></span><button id="tooltip-pin" aria-label="Закрепить в Моих цветах"><img id="tooltip-pin-icon" src="assets/pin.svg" alt=""></button></div>
-<script src="app.js?v=70e453d30fc1"></script>
+<script src="app.js?v=e5d39aced840"></script>
 <script src="photo-source.js?v=941b37e36194"></script>
 <script src="media.js?v=915f5a469905"></script>
 <script src="media-collection.js?v=233ca2f7d2ee"></script>
@@ -90,7 +94,7 @@
 <script src="video-viewer.js?v=2918d7326a9b"></script>
 <script src="video-preview.js?v=68cbe238f8fa"></script>
 <script src="eyedropper.js?v=000716834e1b"></script>
-<script src="system-panel.js?v=e4578307b2dc"></script>
+<script src="system-panel.js?v=68d466a67343"></script>
 <script src="trigger-demo.js?v=ca0cf5fe1c77"></script>
 <script src="color-demo.js?v=3be95f96eea7"></script>
 <script src="format-menu.js?v=5dab1893e327"></script>

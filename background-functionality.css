@@ -5,7 +5,7 @@
 .system-functionality input:checked{background-image:url('assets/color-checkbox-checked.svg')}
 .system-functionality label:hover input:checked{background-image:url('assets/color-checkbox-checked-hover.svg')}
 /* Twelve pixels above the round back button, eight below it. */
-:is(#picker-screen,#gradient-screen,#gradient-editor,#texture-screen,#media-color-picker)>.picker-heading{height:48px;padding-top:12px;align-items:flex-start;line-height:28px}
+:is(#picker-screen,#gradient-screen,#gradient-editor,#texture-screen,#media-color-picker,.initial-color-card)>.picker-heading{height:48px;padding-top:12px;align-items:flex-start;line-height:28px}
 #dialog #palette,#media-color-palette{padding-bottom:0}
 #dialog.main-appearance[data-footer-view=chips] #palette-screen{padding-bottom:12px}
 #media-color-palette-card{padding-bottom:12px}

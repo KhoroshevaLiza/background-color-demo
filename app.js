@@ -2,8 +2,9 @@ const $=s=>document.querySelector(s);
 const colors=[null,'#999999','#E0564C','#E59545','#E5CB45','#009918','#29B5CF','#326194','#4C3294','#943288','#943253','#EDEDED','#FFE5E3','#FFF1E3','#FFFBE3','#E3FFE8','#E3FAFF','#E3F1FF','#EAE3FF','#FFE3FA','#FFE3EC'];
 const photoOnlyColors=[null,'#CCCCCC','#FF7067','#FFB266','#FFE566','#99BF9F','#70C0CF','#618BB8','#8B77C0','#BF82B8'];
 let applied={color:'#FFFBE3',alpha:100},draft={...applied},snapshot={...applied};
-let gradientStop=1,gradientPicker=false,gradientColorVariant='row',baseColorPickerReturnScreen='palette';
+let gradientStop=1,gradientPicker=false,gradientColorVariant='row',baseColorPickerReturnScreen='palette',initialColorReturnScreen='palette';
 let activeScreen='palette',pickerHSV={h:51,s:0,v:1};
+function isInlineGradientColorVariant(){return gradientColorVariant==='row'||gradientColorVariant==='row2';}
 const savedColors=[];
 const historyColors=[];
 const seededHistoryFixtures=new Set();
@@ -242,7 +243,7 @@ function update(preservePicker=false){
 function updatePreviewTooltip(){
   const preview=$('#preview');
   preview.classList.remove('gradient-preview-inert');
-  if(activeScreen==='picker'||activeScreen==='gradient-editor')preview.removeAttribute('title');
+  if(activeScreen==='picker'||activeScreen==='gradient-editor'||activeScreen==='initial-color')preview.removeAttribute('title');
   else preview.title=draft.gradient?'Изменить начальный цвет':'Изменить цвет';
 }
 function updatePreview(){
@@ -250,7 +251,7 @@ function updatePreview(){
   if(typeof renderMediaScreen==='function'&&activeScreen==='media')renderMediaScreen(activeScreen);
   const empty=draft.color===null,preview=$('#preview');
   preview.style.setProperty('--preview-color',empty?'#FFFFFF':draft.gradient?gradientCSS(draft):draft.color);
-  const basePicker=gradientColorVariant==='row'&&activeScreen==='picker';
+  const basePicker=isInlineGradientColorVariant()&&activeScreen==='picker';
   $('#gradient-summary').hidden=!draft.gradient||gradientPicker||basePicker;
   $('.fields').hidden=!!draft.gradient&&!gradientPicker&&!basePicker;
   if(draft.gradient){$('#gradient-summary').replaceChildren();draft.gradient.colors.forEach((color,index)=>{const label=document.createElement('span');label.className='gradient-summary-color';label.textContent=color.slice(1);$('#gradient-summary').append(label);if(index===0){const arrow=document.createElement('span');arrow.className='gradient-transition';const icon=document.createElement('img');icon.src='assets/gradient-transition.png';icon.alt='→';arrow.append(icon);$('#gradient-summary').append(arrow);}});}
@@ -261,6 +262,7 @@ function updatePreview(){
   syncPin();
   renderPicker();
   if(activeScreen==='texture')renderTextures();
+  if(activeScreen==='initial-color')renderInitialColorPalette();
   if(activeScreen==='gradient')renderGradients();
   if(activeScreen==='gradient-editor')renderGradientEditor();
   if(typeof syncColorFormatFields==='function')syncColorFormatFields();
@@ -349,6 +351,7 @@ function setScreen(screen){
   hideTooltip();$('#mine-menu').hidden=true;activeScreen=screen;updatePreviewTooltip();
   $('#palette-screen').hidden=screen!=='palette';
   $('#picker-screen').hidden=screen!=='picker';
+  $('#initial-color-screen').hidden=screen!=='initial-color';
   $('#texture-screen').hidden=screen!=='texture';
   $('#effects-menu').hidden=true;
   $('#gradient-screen').hidden=screen!=='gradient';
@@ -359,6 +362,7 @@ function setScreen(screen){
   if(screen==='gradient-editor')renderGradientEditor();
   if(screen==='picker'){syncPickerFromDraft();renderPickerHistory();}
   if(screen==='texture')renderTextures();
+  if(screen==='initial-color')renderInitialColorPalette();
   if(typeof renderMediaScreen==='function')renderMediaScreen(screen);
 }
 function applyPickerColor(){setEditingColor(hsvToHex(pickerHSV),editingColor().alpha);update(true);}
@@ -396,10 +400,20 @@ for(const selector of ['#hue-picker','#opacity-picker'])$(selector).onkeydown=ev
     setEditingColor(editingColor().color,event.key==='Home'?100:event.key==='End'?0:Math.max(0,Math.min(100,editingColor().alpha+(up?step:-step))));$('#alpha').value=editingColor().alpha;updatePreview();
   }
 };
-function openBaseColorPicker(){baseColorPickerReturnScreen=['gradient','texture'].includes(activeScreen)?activeScreen:'palette';gradientPicker=false;if(gradientColorVariant!=='row')delete draft.gradient;setScreen('picker');update();}
+function openBaseColorPicker(){baseColorPickerReturnScreen=['gradient','texture','initial-color'].includes(activeScreen)?activeScreen:'palette';gradientPicker=false;if(!isInlineGradientColorVariant())delete draft.gradient;setScreen('picker');update();}
 $('#open-picker').onclick=openBaseColorPicker;
+function renderInitialColorPalette(){
+ const palette=$('#initial-color-palette');palette.replaceChildren();
+ for(const color of colors.filter(Boolean)){
+  const button=document.createElement('button');button.className='swatch';button.style.background=color;button.setAttribute('aria-label',color);attachTooltip(button,{color,alpha:100});
+  button.onclick=()=>{setEditingColor(color,100);update();};palette.append(button);
+ }
+}
+$('#initial-color-back').onclick=()=>{setScreen(initialColorReturnScreen);update();};
+$('#initial-color-other').onclick=openBaseColorPicker;
+
 $('#picker-back').onclick=()=>{setScreen(gradientPicker?'gradient-editor':baseColorPickerReturnScreen);baseColorPickerReturnScreen='palette';update();};
-$('#preview').onclick=()=>{if(activeScreen==='gradient-editor')return;if(gradientColorVariant==='row'){if(activeScreen!=='picker')openBaseColorPicker();return;}if(activeScreen==='texture'){openTextureBaseColorDialog();return;}if(activeScreen==='gradient'){openGradientBaseColorDialog();return;}if(draft.gradient){openGradientBaseColorDialog();}else{gradientPicker=false;setScreen('picker');}};
+$('#preview').onclick=()=>{if(activeScreen==='gradient-editor')return;if(isInlineGradientColorVariant()){if(activeScreen==='picker'||activeScreen==='initial-color')return;if(gradientColorVariant==='row2'&&draft.gradient){initialColorReturnScreen=activeScreen;setScreen('initial-color');update();}else openBaseColorPicker();return;}if(activeScreen==='texture'){openTextureBaseColorDialog();return;}if(activeScreen==='gradient'){openGradientBaseColorDialog();return;}if(draft.gradient){openGradientBaseColorDialog();}else{gradientPicker=false;setScreen('picker');}};
 const textureNames=['Без текстуры','Треугольники','Волны','Рельеф','Штрихи','Точки','Соты','Сетка'];
 function textureInk(color){
   if(!color)return '#000000';
@@ -425,7 +439,7 @@ function renderTextures(){
   $('#texture-options').replaceChildren();
   textureNames.forEach((name,index)=>{
     const option=document.createElement('button');option.className='texture-option';option.style.background=draft.gradient?`${gradientCSS(draft)},url('assets/checkerboard.png') left top/10px 10px,#fff`:draft.color||'#fff';
-    if(index===0&&gradientColorVariant==='row'){const caption=document.createElement('span');caption.className='empty-decoration-caption';caption.textContent='не выбрано';caption.style.color=emptyDecorationTextColor(draft);option.append(caption);}
+    if(index===0&&isInlineGradientColorVariant()){const caption=document.createElement('span');caption.className='empty-decoration-caption';caption.textContent='не выбрано';caption.style.color=emptyDecorationTextColor(draft);option.append(caption);}
     option.setAttribute('aria-label',name);option.setAttribute('aria-pressed',String((draft.texture||0)===index));
     const pattern=document.createElement('span');pattern.className='texture-overlay';styleTexture(pattern,{...draft,texture:index,blur:0});option.append(pattern);
     option.onclick=()=>{draft.texture=index;setScreen('palette');update();};const row=document.createElement('div');row.className='preset-choice-row';row.append(option);$('#texture-options').append(row);
@@ -461,11 +475,11 @@ $('#blur-value').oninput=event=>changeBlur(event.target.value);
 $('#blur-remove').onclick=()=>{draft.blur=0;draft.blurEnabled=false;updatePreview();};
 
 function editingColor(){
-  if(gradientColorVariant==='row'&&draft.gradient&&!gradientPicker){const index=draft.gradient.presetReversed?1:0;return {color:draft.gradient.colors[index],alpha:draft.gradient.alphas[index]};}
+  if(isInlineGradientColorVariant()&&draft.gradient&&!gradientPicker){const index=draft.gradient.presetReversed?1:0;return {color:draft.gradient.colors[index],alpha:draft.gradient.alphas[index]};}
   return gradientPicker&&draft.gradient?{color:draft.gradient.colors[gradientStop],alpha:draft.gradient.alphas[gradientStop]}:{color:draft.color,alpha:draft.alpha};
 }
 function setEditingColor(color,alpha){
-  if(gradientColorVariant==='row'&&draft.gradient&&!gradientPicker){recalculateGradientBase(color,alpha);}
+  if(isInlineGradientColorVariant()&&draft.gradient&&!gradientPicker){recalculateGradientBase(color,alpha);}
   else if(gradientPicker&&draft.gradient){changeGradientStop(gradientStop,{color,alpha});}
   else{draft.color=color;draft.alpha=alpha;}
 }
@@ -508,7 +522,7 @@ function renderGradients(){
   const base=current.presetReversed?{...current,colors:[...current.colors].reverse(),alphas:[...current.alphas].reverse()}:current;
   const variants=[{type:'linear',angle:180},{type:'linear',angle:270},{type:'linear',angle:0},{type:'linear',angle:90},{type:'radial',radius:50,end:50.481},{type:'radial',radius:78.125}];
   const options=$('#gradient-options');options.replaceChildren();
-  if(gradientColorVariant==='row'){
+  if(isInlineGradientColorVariant()){
     const plain=document.createElement('button');plain.className='texture-option';plain.style.background=draft.color||'#fff';plain.setAttribute('aria-label','Без градиента');const caption=document.createElement('span');caption.className='empty-decoration-caption';caption.textContent='не выбрано';caption.style.color=emptyDecorationTextColor({color:draft.color});plain.append(caption);plain.setAttribute('aria-pressed',String(!draft.gradient));
     const pattern=document.createElement('span');pattern.className='texture-overlay';styleTexture(pattern,{...draft,gradient:null,blur:0});plain.prepend(pattern);
     plain.onclick=()=>{delete draft.gradient;setScreen('palette');update();};const row=document.createElement('div');row.className='preset-choice-row';row.append(plain);options.append(row);

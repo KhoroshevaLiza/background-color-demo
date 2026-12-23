@@ -282,3 +282,12 @@ footer button:hover:not(:disabled){text-decoration:underline}
 .empty-decoration-caption{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:rgba(0,0,0,.5);pointer-events:none;z-index:1}
 
 .gradient-breadcrumb[hidden]{display:none}
+
+#initial-color-screen[hidden]{display:none}
+.initial-color-card{margin:0 4px;background:#fff;border-radius:8px;padding:0 12px 12px}
+.initial-color-card .palette{padding-bottom:0}
+.initial-color-footer{height:44px;margin:0;padding:8px 16px 8px;border:0;gap:8px}
+.initial-color-footer button{height:28px;padding:0 12px;border-radius:16px;background:#fff;color:#656c87}
+#initial-color-other:hover{box-shadow:inset 0 0 0 1px #ccc;text-decoration:none}
+
+#dialog:has(>#initial-color-screen:not([hidden])) #preview:hover{border-color:#d2d6da;cursor:default}
