@@ -251,9 +251,8 @@ function updatePreview(){
   if(typeof renderMediaScreen==='function'&&activeScreen==='media')renderMediaScreen(activeScreen);
   const empty=draft.color===null,preview=$('#preview');
   preview.style.setProperty('--preview-color',empty?'#FFFFFF':draft.gradient?gradientCSS(draft):draft.color);
-  const basePicker=isInlineGradientColorVariant()&&activeScreen==='picker';
-  $('#gradient-summary').hidden=!draft.gradient||gradientPicker||basePicker;
-  $('.fields').hidden=!!draft.gradient&&!gradientPicker&&!basePicker;
+  $('#gradient-summary').hidden=!draft.gradient||gradientPicker;
+  $('.fields').hidden=!!draft.gradient&&!gradientPicker;
   if(draft.gradient){$('#gradient-summary').replaceChildren();draft.gradient.colors.forEach((color,index)=>{const label=document.createElement('span');label.className='gradient-summary-color';label.textContent=color.slice(1);$('#gradient-summary').append(label);if(index===0){const arrow=document.createElement('span');arrow.className='gradient-transition';const icon=document.createElement('img');icon.src='assets/gradient-transition.png';icon.alt='→';arrow.append(icon);$('#gradient-summary').append(arrow);}});}
   preview.style.setProperty('--preview-alpha',empty||draft.gradient?1:draft.alpha/100);
   preview.style.setProperty('--preview-blur',((draft.blur||0)/2)+'px');
