@@ -399,7 +399,7 @@ for(const selector of ['#hue-picker','#opacity-picker'])$(selector).onkeydown=ev
     setEditingColor(editingColor().color,event.key==='Home'?100:event.key==='End'?0:Math.max(0,Math.min(100,editingColor().alpha+(up?step:-step))));$('#alpha').value=editingColor().alpha;updatePreview();
   }
 };
-function openBaseColorPicker(){baseColorPickerReturnScreen=['gradient','texture','initial-color'].includes(activeScreen)?activeScreen:'palette';gradientPicker=false;if(!isInlineGradientColorVariant())delete draft.gradient;setScreen('picker');update();}
+function openBaseColorPicker(){baseColorPickerReturnScreen=['gradient','texture','initial-color'].includes(activeScreen)?activeScreen:'palette';gradientPicker=false;if(!isInlineGradientColorVariant()&&activeScreen!=='texture')delete draft.gradient;setScreen('picker');update();}
 $('#open-picker').onclick=openBaseColorPicker;
 function renderInitialColorPalette(){
  const palette=$('#initial-color-palette');palette.replaceChildren();
@@ -412,7 +412,7 @@ $('#initial-color-back').onclick=()=>{setScreen(initialColorReturnScreen);update
 $('#initial-color-other').onclick=openBaseColorPicker;
 
 $('#picker-back').onclick=()=>{setScreen(gradientPicker?'gradient-editor':baseColorPickerReturnScreen);baseColorPickerReturnScreen='palette';update();};
-$('#preview').onclick=()=>{if(activeScreen==='gradient-editor')return;if(isInlineGradientColorVariant()){if(activeScreen==='picker'||activeScreen==='initial-color')return;if(gradientColorVariant==='row2'&&draft.gradient){initialColorReturnScreen=activeScreen;setScreen('initial-color');update();}else openBaseColorPicker();return;}if(activeScreen==='texture'){openTextureBaseColorDialog();return;}if(activeScreen==='gradient'){openGradientBaseColorDialog();return;}if(draft.gradient){if(activeScreen==='palette'){setScreen('gradient');update();}else openGradientBaseColorDialog();}else{gradientPicker=false;setScreen('picker');}};
+$('#preview').onclick=()=>{if(activeScreen==='gradient-editor')return;if(isInlineGradientColorVariant()){if(activeScreen==='picker'||activeScreen==='initial-color')return;if(gradientColorVariant==='row2'&&draft.gradient){initialColorReturnScreen=activeScreen;setScreen('initial-color');update();}else openBaseColorPicker();return;}if(activeScreen==='texture'){openBaseColorPicker();return;}if(activeScreen==='gradient'){if(draft.gradient)openGradientBaseColorDialog();else openBaseColorPicker();return;}if(draft.gradient){if(activeScreen==='palette'){setScreen('gradient');update();}else openGradientBaseColorDialog();}else{gradientPicker=false;setScreen('picker');}};
 const textureNames=['Без текстуры','Треугольники','Волны','Рельеф','Штрихи','Точки','Соты','Сетка'];
 function textureInk(color){
   if(!color)return '#000000';
@@ -474,11 +474,11 @@ $('#blur-value').oninput=event=>changeBlur(event.target.value);
 $('#blur-remove').onclick=()=>{draft.blur=0;draft.blurEnabled=false;updatePreview();};
 
 function editingColor(){
-  if(isInlineGradientColorVariant()&&draft.gradient&&!gradientPicker){const index=draft.gradient.presetReversed?1:0;return {color:draft.gradient.colors[index],alpha:draft.gradient.alphas[index]};}
+  if((isInlineGradientColorVariant()||(activeScreen==='picker'&&baseColorPickerReturnScreen==='texture'))&&draft.gradient&&!gradientPicker){const index=draft.gradient.presetReversed?1:0;return {color:draft.gradient.colors[index],alpha:draft.gradient.alphas[index]};}
   return gradientPicker&&draft.gradient?{color:draft.gradient.colors[gradientStop],alpha:draft.gradient.alphas[gradientStop]}:{color:draft.color,alpha:draft.alpha};
 }
 function setEditingColor(color,alpha){
-  if(isInlineGradientColorVariant()&&draft.gradient&&!gradientPicker){recalculateGradientBase(color,alpha);}
+  if((isInlineGradientColorVariant()||(activeScreen==='picker'&&baseColorPickerReturnScreen==='texture'))&&draft.gradient&&!gradientPicker){recalculateGradientBase(color,alpha);}
   else if(gradientPicker&&draft.gradient){changeGradientStop(gradientStop,{color,alpha});}
   else{draft.color=color;draft.alpha=alpha;}
 }
