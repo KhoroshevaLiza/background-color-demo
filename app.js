@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s);
 const colors=[null,'#999999','#E0564C','#E59545','#E5CB45','#009918','#29B5CF','#326194','#4C3294','#943288','#943253','#EDEDED','#FFE5E3','#FFF1E3','#FFFBE3','#E3FFE8','#E3FAFF','#E3F1FF','#EAE3FF','#FFE3FA','#FFE3EC'];
 const photoOnlyColors=[null,'#CCCCCC','#FF7067','#FFB266','#FFE566','#99BF9F','#70C0CF','#618BB8','#8B77C0','#BF82B8'];
 let applied={color:'#FFFBE3',alpha:100},draft={...applied},snapshot={...applied};
-let gradientStop=1,gradientPicker=false,gradientColorVariant='row',baseColorPickerReturnScreen='palette',initialColorReturnScreen='palette';
+let gradientStop=1,gradientPicker=false,gradientColorVariant='window',baseColorPickerReturnScreen='palette',initialColorReturnScreen='palette';
 let activeScreen='palette',pickerHSV={h:51,s:0,v:1};
 function isInlineGradientColorVariant(){return gradientColorVariant==='row'||gradientColorVariant==='row2';}
 const savedColors=[];
@@ -243,7 +243,7 @@ function update(preservePicker=false){
 function updatePreviewTooltip(){
   const preview=$('#preview');
   preview.classList.remove('gradient-preview-inert');
-  if(activeScreen==='picker'||activeScreen==='gradient-editor'||activeScreen==='initial-color')preview.removeAttribute('title');
+  if(activeScreen==='picker'||activeScreen==='gradient-editor'||activeScreen==='initial-color'||(gradientColorVariant==='window'&&activeScreen==='palette'&&draft.gradient))preview.removeAttribute('title');
   else preview.title=draft.gradient?'Изменить начальный цвет':'Изменить цвет';
 }
 function updatePreview(){
@@ -412,7 +412,7 @@ $('#initial-color-back').onclick=()=>{setScreen(initialColorReturnScreen);update
 $('#initial-color-other').onclick=openBaseColorPicker;
 
 $('#picker-back').onclick=()=>{setScreen(gradientPicker?'gradient-editor':baseColorPickerReturnScreen);baseColorPickerReturnScreen='palette';update();};
-$('#preview').onclick=()=>{if(activeScreen==='gradient-editor')return;if(isInlineGradientColorVariant()){if(activeScreen==='picker'||activeScreen==='initial-color')return;if(gradientColorVariant==='row2'&&draft.gradient){initialColorReturnScreen=activeScreen;setScreen('initial-color');update();}else openBaseColorPicker();return;}if(activeScreen==='texture'){openTextureBaseColorDialog();return;}if(activeScreen==='gradient'){openGradientBaseColorDialog();return;}if(draft.gradient){openGradientBaseColorDialog();}else{gradientPicker=false;setScreen('picker');}};
+$('#preview').onclick=()=>{if(activeScreen==='gradient-editor')return;if(isInlineGradientColorVariant()){if(activeScreen==='picker'||activeScreen==='initial-color')return;if(gradientColorVariant==='row2'&&draft.gradient){initialColorReturnScreen=activeScreen;setScreen('initial-color');update();}else openBaseColorPicker();return;}if(activeScreen==='texture'){openTextureBaseColorDialog();return;}if(activeScreen==='gradient'){openGradientBaseColorDialog();return;}if(draft.gradient){if(activeScreen==='palette'){setScreen('gradient');update();}else openGradientBaseColorDialog();}else{gradientPicker=false;setScreen('picker');}};
 const textureNames=['Без текстуры','Треугольники','Волны','Рельеф','Штрихи','Точки','Соты','Сетка'];
 function textureInk(color){
   if(!color)return '#000000';

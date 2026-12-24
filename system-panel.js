@@ -40,7 +40,7 @@ systemPanel.innerHTML=`
  </div>
  <div class="system-box system-gradient-variants" data-system-section="background">
   <div class="system-caption">Варианты выбора начального<br>цвета градиента</div>
-  <div class="system-mode" role="group" aria-label="Варианты выбора начального цвета градиента"><button data-gradient-color-variant="window" aria-pressed="false">окно</button><button data-gradient-color-variant="row" aria-pressed="true">строка</button><button data-gradient-color-variant="row2" aria-pressed="false">строка 2</button></div>
+  <div class="system-mode" role="group" aria-label="Варианты выбора начального цвета градиента"><button data-gradient-color-variant="window" aria-pressed="true">окно</button><button data-gradient-color-variant="row" aria-pressed="false">строка</button><button data-gradient-color-variant="row2" aria-pressed="false">строка 2</button></div>
  </div>
  <div class="system-box system-color-options" data-system-section="color" aria-label="Настройки цвета" hidden>
   <h2 class="system-heading">Произвольный цвет<br>с выбором из готовых</h2>
