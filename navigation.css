@@ -73,7 +73,7 @@
 .media-collection-group:first-child{padding-bottom:12px}
 .media-collection-preview{width:278px!important;height:94px;border:0;display:flex;justify-content:center}
 .media-collection-image-frame{position:relative;width:100%;height:94px;overflow:hidden;flex:none}
-#media-load-menu:not([data-type=video]),#media-load-menu.media-load-popup:not([data-type=video]),#media-load-menu[data-type=both]:not(.media-load-popup){height:558px}
+#media-load-menu:not([data-type=video]),#media-load-menu.media-load-popup:not([data-type=video]),#media-load-menu[data-type=both]:not(.media-load-popup){height:554px}
 .media-collection-preview::after{content:'';position:absolute;inset:0;box-sizing:border-box;border:1px solid #eaeaea;border-radius:6px;pointer-events:none}
 .media-load-scroll-shadow{position:absolute;height:8px;z-index:3;pointer-events:none}
 .media-load-scroll-shadow[hidden]{display:none}
@@ -100,7 +100,7 @@
 
 /* History remains available in My colors; drill-in editors focus on editing. */
 #picker-history,#gradient-history,#gradient-editor-history,#color-dialog-history{display:none}
-#media-load-menu[data-type=photo],#media-load-menu.media-load-popup[data-type=photo]{height:520px}
+#media-load-menu[data-type=photo],#media-load-menu.media-load-popup[data-type=photo]{height:516px}
 
 #media-load-menu[data-type=photo] .upload-title>.media-glyph{display:inline-block}
 #media-load-menu[data-type=photo] .upload-title{gap:8px}
